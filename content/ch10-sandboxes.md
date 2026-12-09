@@ -126,6 +126,7 @@ finally:
 | Daytona | `langchain-daytona` | `DaytonaSandbox` | `Daytona().create()` | `sandbox.stop()` |
 | E2B | `langchain-e2b` | `E2BSandbox` | `Sandbox.create()` | `sandbox.kill()` |
 | Modal | `langchain-modal` | `ModalSandbox` | `modal.Sandbox.create(app=...)` | `sandbox.terminate()` |
+| Floo | `floo-sandbox` | `FlooSandbox`（本章示例） | `Sandbox.create(app=...)` | `sandbox.terminate()` |
 | NVIDIA OpenShell | `langchain-nvidia-openshell` | `OpenShellSandbox` | `openshell.Sandbox(...)` | `delete_on_exit=True` 上下文清理 |
 | Runloop | `langchain-runloop` | `RunloopSandbox` | `RunloopSDK(...).devbox.create()` | `devbox.shutdown()` |
 | Vercel | `langchain-vercel-sandbox` | `VercelSandbox` | `Sandbox.create()` | `sandbox.stop()` |
@@ -154,6 +155,48 @@ finally:
 ```
 
 选择 Provider 时，先确认运行区域、生命周期与回收策略、网络与凭证控制、镜像或依赖管理能力；再进入各集成的官方文档完成账号和认证配置。不要只因为某个示例能运行，就假设它满足生产数据或合规要求。
+
+### Floo：本章的远程 Backend 示例
+
+Floo 提供隔离的代码执行沙箱：沙箱的文件存放在工作区中，读写文件不需要启动机器，只有运行命令时才附加微型虚拟机，空闲后释放。本章在配套实验目录中给出一个教学适配器 [`floo_sandbox.py`](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch10/floo_sandbox.py)，与 `docker_sandbox.py` 一样继承 `BaseSandbox`，实现 `execute()`、`upload_files()`、`download_files()` 和 `id`，其余文件工具复用基类实现。它不是 Deep Agents 官方内置类。
+
+安装 Python SDK，并设置 Floo API Key（适配器接受 `FLOO_KEY`，并转交给 SDK 实际读取的 `FLOO_API_KEY`；使用个人 Key 时还要按 SDK 说明设置 `FLOO_ORG_ID`）：
+
+```bash
+pip install floo-sandbox
+export FLOO_KEY="<your-floo-api-key>"
+```
+
+完整可运行示例：把适配器作为上下文管理器使用，进入时创建沙箱，退出时调用 `terminate()` 回收；再把同一个 Backend 交给 `create_deep_agent()`，用法与前文的 LangSmith 示例一致：
+
+```python
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path("notebooks/ch10").resolve()))
+
+from deepagents import create_deep_agent
+from langchain_anthropic import ChatAnthropic
+
+from floo_sandbox import FlooSandbox
+
+with FlooSandbox() as backend:
+    agent = create_deep_agent(
+        model=ChatAnthropic(model="claude-sonnet-4-6"),
+        system_prompt="You are a Python coding assistant with sandbox access.",
+        backend=backend,
+    )
+    result = agent.invoke({
+        "messages": [{
+            "role": "user",
+            "content": "Create a small Python package and run pytest",
+        }]
+    })
+    print(result["messages"][-1].content)
+# 离开 with 后沙箱已 terminate()，不会继续消耗配额。
+```
+
+与表格中其他 Provider 的差别要先说清：Floo 沙箱的超时在创建时固定（`Sandbox.create(timeout=...)`），没有 E2B 那样的逐次刷新；命令通过 `bash -lc` 执行，标准输出与错误输出分别读取后合并为 `ExecuteResponse.output`。本示例需要真实 Floo Key 才能端到端运行，本章的离线实验不验证 Floo 的账号、网络、费用与回收行为。
 
 ## 5. 两种集成模式
 
