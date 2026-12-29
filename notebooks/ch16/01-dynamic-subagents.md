@@ -1,4 +1,4 @@
-> 本次执行模式：**offline**。源码指纹：`5bca9f807078`。
+> 本次执行模式：**offline**。源码指纹：`6b16a6bdbdc9`。
 
 # 第 16 章实验：并行核对三份活动通知
 
@@ -74,21 +74,25 @@ print("主办方定稿", approved)
 
 每次运行时，程序会在临时目录里写入三份通知，运行结束后自动清理。
 
-`reviewer` 只拿到文件名。它得先调用 `read_notice`，才能看到这份通知写了什么。给 Python 函数加上 `@tool`，就可以把它作为工具交给 Agent 使用。每读完一份，函数都会把文件名记在 `reads` 里。
+`reviewer` 只拿到文件名。它得先调用 `read_notice`，才能看到这份通知写了什么。给 Python 函数加上 `@tool`，就可以把它作为工具交给 Agent 使用。这里多记一件事。假如负责邮件的成员误读了海报，事后只查文件清单，未必能看出来。工具会从 `ToolRuntime` 里取出当前子任务的消息，核对分派给它的文件名。这个参数由框架传入，模型只需填写 `name`。
 
 `verifier` 拿到一行原文和主办方的定稿。这里容易把 `confirmed` 理解反。它指的是“确认这条信息有误”，所以开场时间应当返回 `true`，写对了的房间号应当返回 `false`。
 
 
 ```python
-from langchain_core.tools import tool
+from langchain.tools import ToolRuntime, tool
+from langchain_core.messages import HumanMessage
 
 
 def make_reader(folder, reads):
     @tool
-    def read_notice(name: str) -> str:
-        """按文件名读取一份活动通知，保留原文和换行。"""
-        if name not in notices:
-            raise ValueError("没有这份通知")
+    def read_notice(name: str, runtime: ToolRuntime) -> str:
+        """读取分派给本次任务的活动通知，保留原文和换行。"""
+        # 子 Agent 收到的任务说明放在 HumanMessage 里。
+        messages = runtime.state["messages"]
+        assignment = next(m.content for m in messages if isinstance(m, HumanMessage))
+        if name not in notices or name != json.loads(assignment):
+            raise ValueError("文件名和本次任务不符")
         text = (folder / name).read_text(encoding="utf-8")
         reads.append(name)
         return text
@@ -110,7 +114,9 @@ def make_reader(folder, reads):
 | `description` 交代本次任务 | 一份通知的文件名 | 一行待核对的原文 |
 | `responseSchema` 约定返回格式 | 字符串列表 `lines` | 布尔值 `confirmed` |
 
-返回值中还保留了一份按文件名排列的摘录 `byFile`。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。
+返回值中还保留了每个文件各自的摘录 `byFile`。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。
+
+还要注意，字符串 `"false"` 在 JavaScript 的条件判断里会被当成真值。因此，即使已经约定了返回格式，汇总前也要检查 `confirmed` 确实是布尔值。
 
 这一格只保存代码。到第 5 节运行主 Agent 时，QuickJS 才会执行它。
 
@@ -140,6 +146,9 @@ const verdicts = await Promise.all(batch.map(line => task({
   }
 })));
 
+if (verdicts.some(v => typeof v?.confirmed !== "boolean")) {
+  throw new Error("confirmed 必须是布尔值");
+}
 JSON.stringify({
   byFile: Object.fromEntries(files.map((file, i) => [file, reports[i].lines])),
   found: lines.length,
@@ -297,12 +306,12 @@ print("尚未复核", result["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-    主调用 eval f2aeccba 工具状态 success
-    5b50dc49 reviewer "poster.txt" complete
-    dce96466 reviewer "mail.txt" complete
-    eb0af7b9 reviewer "web.txt" complete
-    b5d23319 verifier "start=14:30" complete
-    6510944e verifier "room=A201" complete
+    主调用 eval 4e1fe566 工具状态 success
+    e0dffafc reviewer "mail.txt" complete
+    ce93c95c reviewer "poster.txt" complete
+    3772deeb reviewer "web.txt" complete
+    66dd65e8 verifier "start=14:30" complete
+    0df9ac4d verifier "room=A201" complete
     找到的原文总数 4
     确认有误 ['start=14:30']
     核对无误 ['room=A201']
@@ -372,13 +381,13 @@ print("尚未复核", more["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-    主调用 eval 97e5a8d3 工具状态 success
-    3f801304 reviewer "poster.txt" complete
-    2a921e73 reviewer "mail.txt" complete
-    e28f03f5 reviewer "web.txt" complete
-    5826ed51 verifier "start=14:30" complete
-    3dce93f3 verifier "room=A201" complete
-    2d28d3f6 verifier "fee=20" complete
+    主调用 eval 6c5adca3 工具状态 success
+    5b6ef758 reviewer "poster.txt" complete
+    a3b0dd5c reviewer "mail.txt" complete
+    ba49659e reviewer "web.txt" complete
+    85c6b044 verifier "start=14:30" complete
+    8396495e verifier "room=A201" complete
+    5920be87 verifier "fee=20" complete
     确认有误 ['start=14:30', 'fee=20']
     核对无误 ['room=A201']
     尚未复核 []
@@ -410,7 +419,7 @@ else:
 
 缺少 `langchain_quickjs` 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 `uv sync --project notebooks --locked`，然后选择 `notebooks/.venv` 对应的内核。
 
-如果本轮出现 `error`，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 `events`。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。
+如果本轮出现 `error`，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 `events` 查看第一轮，或输入 `more_events` 查看第二轮。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。
 
 本例的三份通知都按固定格式填写，逐行去重就够用了。实际审稿中，“下午两点”和“14:00”可能说的是同一件事，按原文比较会把它们保留为两条。遇到这种情况，可以先统一时间格式，同时保留两处原文和出处，方便复核。
 

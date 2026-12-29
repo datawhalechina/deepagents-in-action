@@ -100,3 +100,33 @@ def test_failed_task_identifies_this_run_without_dumping_its_error(experiment, c
     output = capsys.readouterr().out
     assert "mail.txt" in output and "error" in output
     assert "private-error-detail" not in output
+
+
+def test_truthy_string_is_not_a_verdict(experiment):
+    verify = experiment["verify"]
+
+    def wrong_type(messages, tools):
+        answer = verify(messages, tools)
+        if answer.tool_calls[0]["args"]["confirmed"]:
+            answer.tool_calls[0]["args"]["confirmed"] = "false"
+        return answer
+
+    experiment["verify"] = wrong_type
+    with pytest.raises(RuntimeError, match="解释器|子任务"):
+        asyncio.run(experiment["run_batch"](2))
+
+
+def test_swapped_reads_cannot_hide_behind_correct_reports(experiment):
+    request = experiment["request"]
+    notices = experiment["notices"]
+
+    def wrong_file(messages, tools):
+        name = json.loads(next(m.content for m in messages if m.type == "human"))
+        swap = {"mail.txt": "poster.txt", "poster.txt": "mail.txt"}
+        if messages[-1].type == "human":
+            return request("read_notice", {"name": swap.get(name, name)}, "read")
+        return request("Findings", {"lines": notices[name].splitlines()}, "report")
+
+    experiment["review"] = wrong_file
+    with pytest.raises((AssertionError, RuntimeError), match="文件|子任务"):
+        asyncio.run(experiment["run_batch"](2))

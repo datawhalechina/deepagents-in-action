@@ -7803,7 +7803,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <blockquote>
-<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>5bca9f807078</code>。</p>
+<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>6b16a6bdbdc9</code>。</p>
 </blockquote>
 </div>
 </div>
@@ -7907,7 +7907,7 @@ web.txt ['fee=20']
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>海报上有两行，邮件和网页各有一行。去掉重复的 <code>start=14:30</code>，四行就剩下三条。这里用整行文字作为每条信息的标识。假如邮件里写的是 <code>start=15:00</code>，即使同样说的是开场时间，也得分开查。</p>
 <h2 id="2.-%E6%8A%8A%E6%91%98%E5%BD%95%E5%92%8C%E5%A4%8D%E6%A0%B8%E5%88%86%E7%BB%99%E4%B8%A4%E4%B8%AA%E8%A7%92%E8%89%B2">2. 把摘录和复核分给两个角色<a class="anchor-link" href="#2.-%E6%8A%8A%E6%91%98%E5%BD%95%E5%92%8C%E5%A4%8D%E6%A0%B8%E5%88%86%E7%BB%99%E4%B8%A4%E4%B8%AA%E8%A7%92%E8%89%B2">¶</a></h2><p>每次运行时，程序会在临时目录里写入三份通知，运行结束后自动清理。</p>
-<p><code>reviewer</code> 只拿到文件名。它得先调用 <code>read_notice</code>，才能看到这份通知写了什么。给 Python 函数加上 <code>@tool</code>，就可以把它作为工具交给 Agent 使用。每读完一份，函数都会把文件名记在 <code>reads</code> 里。</p>
+<p><code>reviewer</code> 只拿到文件名。它得先调用 <code>read_notice</code>，才能看到这份通知写了什么。给 Python 函数加上 <code>@tool</code>，就可以把它作为工具交给 Agent 使用。这里多记一件事。假如负责邮件的成员误读了海报，事后只查文件清单，未必能看出来。工具会从 <code>ToolRuntime</code> 里取出当前子任务的消息，核对分派给它的文件名。这个参数由框架传入，模型只需填写 <code>name</code>。</p>
 <p><code>verifier</code> 拿到一行原文和主办方的定稿。这里容易把 <code>confirmed</code> 理解反。它指的是“确认这条信息有误”，所以开场时间应当返回 <code>true</code>，写对了的房间号应当返回 <code>false</code>。</p>
 </div>
 </div>
@@ -7920,15 +7920,19 @@ web.txt ['fee=20']
 <div class="jp-InputPrompt jp-InputArea-prompt">In [2]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">tool</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">langchain.tools</span><span class="w"> </span><span class="kn">import</span> <span class="n">ToolRuntime</span><span class="p">,</span> <span class="n">tool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">langchain_core.messages</span><span class="w"> </span><span class="kn">import</span> <span class="n">HumanMessage</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">make_reader</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">reads</span><span class="p">):</span>
     <span class="nd">@tool</span>
-    <span class="k">def</span><span class="w"> </span><span class="nf">read_notice</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""按文件名读取一份活动通知，保留原文和换行。"""</span>
-        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">notices</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"没有这份通知"</span><span class="p">)</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">read_notice</span><span class="p">(</span><span class="n">name</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">runtime</span><span class="p">:</span> <span class="n">ToolRuntime</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""读取分派给本次任务的活动通知，保留原文和换行。"""</span>
+        <span class="c1"># 子 Agent 收到的任务说明放在 HumanMessage 里。</span>
+        <span class="n">messages</span> <span class="o">=</span> <span class="n">runtime</span><span class="o">.</span><span class="n">state</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">]</span>
+        <span class="n">assignment</span> <span class="o">=</span> <span class="nb">next</span><span class="p">(</span><span class="n">m</span><span class="o">.</span><span class="n">content</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">messages</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">HumanMessage</span><span class="p">))</span>
+        <span class="k">if</span> <span class="n">name</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">notices</span> <span class="ow">or</span> <span class="n">name</span> <span class="o">!=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">assignment</span><span class="p">):</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"文件名和本次任务不符"</span><span class="p">)</span>
         <span class="n">text</span> <span class="o">=</span> <span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
         <span class="n">reads</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">text</span>
@@ -7975,7 +7979,8 @@ web.txt ['fee=20']
 </tr>
 </tbody>
 </table>
-<p>返回值中还保留了一份按文件名排列的摘录 <code>byFile</code>。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。</p>
+<p>返回值中还保留了每个文件各自的摘录 <code>byFile</code>。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。</p>
+<p>还要注意，字符串 <code>"false"</code> 在 JavaScript 的条件判断里会被当成真值。因此，即使已经约定了返回格式，汇总前也要检查 <code>confirmed</code> 确实是布尔值。</p>
 <p>这一格只保存代码。到第 5 节运行主 Agent 时，QuickJS 才会执行它。</p>
 </div>
 </div>
@@ -8012,6 +8017,9 @@ web.txt ['fee=20']
 <span class="s2">  }</span>
 <span class="s2">})));</span>
 
+<span class="s2">if (verdicts.some(v =&gt; typeof v?.confirmed !== "boolean")) {</span>
+<span class="s2">  throw new Error("confirmed 必须是布尔值");</span>
+<span class="s2">}</span>
 <span class="s2">JSON.stringify({</span>
 <span class="s2">  byFile: Object.fromEntries(files.map((file, i) =&gt; [file, reports[i].lines])),</span>
 <span class="s2">  found: lines.length,</span>
@@ -8259,12 +8267,12 @@ web.txt ['fee=20']
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-主调用 eval f2aeccba 工具状态 success
-5b50dc49 reviewer "poster.txt" complete
-dce96466 reviewer "mail.txt" complete
-eb0af7b9 reviewer "web.txt" complete
-b5d23319 verifier "start=14:30" complete
-6510944e verifier "room=A201" complete
+主调用 eval 4e1fe566 工具状态 success
+e0dffafc reviewer "mail.txt" complete
+ce93c95c reviewer "poster.txt" complete
+3772deeb reviewer "web.txt" complete
+66dd65e8 verifier "start=14:30" complete
+0df9ac4d verifier "room=A201" complete
 找到的原文总数 4
 确认有误 ['start=14:30']
 核对无误 ['room=A201']
@@ -8395,13 +8403,13 @@ b5d23319 verifier "start=14:30" complete
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-主调用 eval 97e5a8d3 工具状态 success
-3f801304 reviewer "poster.txt" complete
-2a921e73 reviewer "mail.txt" complete
-e28f03f5 reviewer "web.txt" complete
-5826ed51 verifier "start=14:30" complete
-3dce93f3 verifier "room=A201" complete
-2d28d3f6 verifier "fee=20" complete
+主调用 eval 6c5adca3 工具状态 success
+5b6ef758 reviewer "poster.txt" complete
+a3b0dd5c reviewer "mail.txt" complete
+ba49659e reviewer "web.txt" complete
+85c6b044 verifier "start=14:30" complete
+8396495e verifier "room=A201" complete
+5920be87 verifier "fee=20" complete
 确认有误 ['start=14:30', 'fee=20']
 核对无误 ['room=A201']
 尚未复核 []
@@ -8465,7 +8473,7 @@ e28f03f5 reviewer "web.txt" complete
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>少一条记录不能说明任务失败。第一轮的任务已经完成，切片也没有改动原来的 <code>events</code>。这次检查指出的是，单凭删减后的日志无法证实所有任务都已完成。</p>
 <h2 id="%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">如果结果和预期不同<a class="anchor-link" href="#%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">¶</a></h2><p>缺少 <code>langchain_quickjs</code> 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 <code>uv sync --project notebooks --locked</code>，然后选择 <code>notebooks/.venv</code> 对应的内核。</p>
-<p>如果本轮出现 <code>error</code>，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 <code>events</code>。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。</p>
+<p>如果本轮出现 <code>error</code>，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 <code>events</code> 查看第一轮，或输入 <code>more_events</code> 查看第二轮。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。</p>
 <p>本例的三份通知都按固定格式填写，逐行去重就够用了。实际审稿中，“下午两点”和“14:00”可能说的是同一件事，按原文比较会把它们保留为两条。遇到这种情况，可以先统一时间格式，同时保留两处原文和出处，方便复核。</p>
 <style>
 body.jp-Notebook .jp-InputArea-editor pre { overflow-x: auto; }
