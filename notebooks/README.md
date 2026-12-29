@@ -23,7 +23,7 @@
 | 第 11 章：文件系统权限 | [Notebook](ch11/01-filesystem-permissions.ipynb) · [Markdown](ch11/01-filesystem-permissions.md) · [HTML](ch11/01-filesystem-permissions.html) | 规则顺序、默认允许、拒绝与人工审批 | 默认脚本模型；可选真实模型；自动清理的教学临时目录 |
 | 第 13 章：评分量规 | [Notebook](ch13/01-rubric-revision.ipynb) · [Markdown](ch13/01-rubric-revision.md) · [HTML](ch13/01-rubric-revision.html) | 最新报告取证、反馈修订、评分预算与验收判断 | 默认脚本模型；可选支持结构化输出的真实模型 |
 | 第 14 章：Streaming | [Notebook](ch14/01-streaming-projections.ipynb) · [Markdown](ch14/01-streaming-projections.md) · [HTML](ch14/01-streaming-projections.html) | 主、子投影与工具结果；custom、raw 顺序和晚订阅 | 默认脚本模型；可选真实模型 |
-| 第 16 章：Dynamic Subagents | [Notebook](ch16/01-dynamic-subagents.ipynb) · [Markdown](ch16/01-dynamic-subagents.md) · [HTML](ch16/01-dynamic-subagents.html) | 三份通知并行审查，去重后限量复核，对照实际调度记录 | 默认脚本模型，子 Agent 可选真实模型 |
+| 第 16 章：Dynamic Subagents | [Notebook](ch16/01-dynamic-subagents.ipynb) · [Markdown](ch16/01-dynamic-subagents.md) · [HTML](ch16/01-dynamic-subagents.html) | 并行读取三份活动通知，对照任务记录检查哪些信息经过复核 | 已锁定 `langchain-quickjs==0.3.5`，子 Agent 可选真实模型 |
 <!-- course-notebook-index:end -->
 
 每份实验同时提供三种格式：Notebook 用于逐格运行，Markdown 可直接在 GitHub 阅读，HTML 在克隆或下载仓库后用浏览器打开（GitHub 文件页显示的是 HTML 源码）。三份文件位于同一目录，包含同一次执行的结果；当前提交的示例使用 offline 模式。

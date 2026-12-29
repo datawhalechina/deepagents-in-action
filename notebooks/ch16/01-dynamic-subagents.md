@@ -1,4 +1,4 @@
-> 本次执行模式：**offline**。源码指纹：`6158a8c82269`。
+> 本次执行模式：**offline**。源码指纹：`5bca9f807078`。
 
 # 第 16 章实验：并行核对三份活动通知
 
@@ -10,7 +10,7 @@
 
 ## 1. 活动通知和主办方定稿
 
-按[运行说明](../README.md)准备 Python 3.12 环境，从第一格往下运行即可。默认的 `offline` 模式不需要 API Key。模型的回复事先写好，读文件、执行 JavaScript 和调用子 Agent 都在本地实际完成。
+按[运行说明](../README.md)准备 Python 3.12 环境，选好内核（执行各个代码格的 Python 进程）后，从第一格往下运行。默认的 `offline` 模式不需要 API Key。模型的回复事先写好，读文件、执行 JavaScript 和调用子 Agent 都在本地实际完成。
 
 正文讲解接口时用的是 deepagents 0.7.8。这里和其他 Notebook 共用一份依赖锁，下面会打印本次运行的版本。
 
@@ -18,9 +18,16 @@
 
 真实模型待验证，下面的运行记录来自离线实验。
 
-如需试用真实模型，按[模型配置说明](../README.md#live-models)填写 `SILICONFLOW_API_KEY` 和完整的 `MODEL_NAME`，设置 `COURSE_MODE=live` 后重启内核。模型需要支持工具调用和结构化输出。按默认参数跑完两轮，共会启动 11 次子 Agent，每次可能请求模型多次，请留意费用。
+如需试用真实模型，先按[模型配置说明](../README.md#live-models)在本地 `.env` 中填写 `SILICONFLOW_API_KEY` 和完整的 `MODEL_NAME`。然后在仓库根目录执行以下命令。只填写密钥不会自动切换模式。
 
-切换到 live 后，读通知和核对定稿的工作交给真实模型。主 Agent 仍然执行下文给出的 JavaScript，方便比较复核上限不同时的结果。本例没有测试模型自行编写工作流的能力。
+```bash
+uv run --project notebooks --locked python -m course_notebooks.run ch16-dynamic-subagents \
+  --mode live --output-dir artifacts/notebooks-live
+```
+
+模型需要支持工具调用和结构化输出。按默认参数跑完两轮，共会启动 11 次子 Agent。一次子任务可能多次请求模型，费用按服务商的规则计算。
+
+切换到 live 后，读通知和核对定稿的工作交给真实模型。主 Agent 仍按脚本调用解释器，执行下文给出的 JavaScript，方便比较复核上限不同时的结果。本例没有测试模型自行编写工作流的能力。
 
 
 ```python
@@ -29,6 +36,7 @@ import warnings
 from importlib.metadata import version
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from uuid import uuid4
 
 from course_notebooks.nbtools import show_runtime
 
@@ -102,6 +110,8 @@ def make_reader(folder, reads):
 | `description` 交代本次任务 | 一份通知的文件名 | 一行待核对的原文 |
 | `responseSchema` 约定返回格式 | 字符串列表 `lines` | 布尔值 `confirmed` |
 
+返回值中还保留了一份按文件名排列的摘录 `byFile`。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。
+
 这一格只保存代码。到第 5 节运行主 Agent 时，QuickJS 才会执行它。
 
 
@@ -131,6 +141,7 @@ const verdicts = await Promise.all(batch.map(line => task({
 })));
 
 JSON.stringify({
+  byFile: Object.fromEntries(files.map((file, i) => [file, reports[i].lines])),
   found: lines.length,
   confirmed: batch.filter((line, i) => verdicts[i].confirmed),
   rejected: batch.filter((line, i) => !verdicts[i].confirmed),
@@ -183,7 +194,7 @@ from deepagents import create_deep_agent
 from langchain_quickjs import CodeInterpreterMiddleware
 
 
-def make_agent(reader, limit):
+def make_agent(reader, limit, batch_id):
     members = [
         {
             "name": "reviewer", "description": "逐行读取一份通知",
@@ -202,7 +213,7 @@ def make_agent(reader, limit):
     ]
     code = f"const files = {json.dumps(list(notices))}, limit = {limit};\n" + workflow
     parent = ScriptedChatModel(responses=[
-        request("eval", {"code": code}, "batch"),
+        request("eval", {"code": code}, batch_id),
         AIMessage(content="本轮结束。"),
     ])
     with warnings.catch_warnings():
@@ -215,19 +226,37 @@ def make_agent(reader, limit):
 
 活动免费，网页上却写着 20 元。第一轮核对下来，错误清单里只有开场时间。
 
-单看这份清单，很难判断是漏读了网页，还是读到了票价却没轮到复核。把 `limit` 设为 `2` 跑一次。先在“已读取的文件”里找 `web.txt`，再看复核员收到的两条原文里有没有 `fee=20`。
+单看这份清单，很难判断是漏读了网页，还是读到了票价却没轮到复核。这次把 `limit` 设为 `2`。先在“已读取的文件”里找 `web.txt`，再看两条 `verifier` 记录里有没有 `fee=20`。
+
+每个子任务开始时，框架会记下编号、角色和输入。任务结束时，框架用同一个编号报告结果。下面的 `show_tasks` 按编号把这两条记录放在一起，方便查看。
+
+
+```python
+def show_tasks(events):
+    starts = {e["id"]: e for e in events if e["phase"] == "start"}
+    for event in events:
+        if event["phase"] != "start":
+            assert event["id"] in starts, "找不到对应的开始记录"
+            task = starts[event["id"]]
+            print(task["id"][-8:], task["subagent_type"], task["description"], event["phase"])
+```
+
+下面用 `async def` 定义 `run_batch`，执行这一格只会定义函数。到下一格执行 `await run_batch(2)` 时，主 Agent 才会调用解释器。运行期间，`async for` 每收到一条消息就处理一条。
+
+`show_tasks` 输出的最后一列是子任务的状态。看到 `error` 时，可以直接在同一行找到出错的角色和输入。
 
 
 ```python
 async def run_batch(limit):
     if type(limit) is not int or limit < 0:
         raise ValueError("复核上限应为非负整数")
+    batch_id = uuid4().hex
     reads, events = [], []
     with TemporaryDirectory() as directory:
         folder = Path(directory)
         for name, text in notices.items():
             (folder / name).write_text(text, encoding="utf-8")
-        agent = make_agent(make_reader(folder, reads), limit)
+        agent = make_agent(make_reader(folder, reads), limit, batch_id)
         inputs = {"messages": [{"role": "user", "content": "按工作流核对活动通知。"}]}
         async for kind, data in agent.astream(inputs, stream_mode=["custom", "values"]):
             # 每个子任务开始、完成或出错时，框架都会发出事件。
@@ -237,26 +266,30 @@ async def run_batch(limit):
             if kind == "values":
                 messages = data["messages"]
 
-    assert sorted(reads) == sorted(notices), "文件漏读或重复读取"
-    print("已读取的文件", sorted(reads))
-    calls = [call for m in messages if isinstance(m, AIMessage) for call in m.tool_calls]
-    assert [(c["name"], c["id"]) for c in calls] == [("eval", "batch")]
+    calls = []
+    for message in messages:
+        if isinstance(message, AIMessage):
+            calls.extend(message.tool_calls)
+    assert [(c["name"], c["id"]) for c in calls] == [("eval", batch_id)]
     reply, = [m for m in messages if isinstance(m, ToolMessage)]
-    assert reply.name == "eval" and reply.tool_call_id == "batch"
-    assert reply.status == "success", reply.content
-    # 当前 QuickJS 版本用 <result> 包裹最后一个表达式的值。
-    assert reply.content.startswith("<result>") and reply.content.endswith("</result>")
+    assert reply.name == "eval" and reply.tool_call_id == batch_id
+    print("已读取的文件", sorted(reads))
+    print("主调用", calls[0]["name"], batch_id[:8], "工具状态", reply.status)
+    show_tasks(events)
+    if any(e["phase"] == "error" for e in events):
+        raise RuntimeError("本轮有子任务出错，请查看上方的 error 记录")
+    # 解释器报错时也可能收到工具消息，必须检查返回的内容。
+    if reply.status != "success" or not reply.content.startswith("<result>"):
+        raise RuntimeError("解释器未返回有效结果，请检查工具调用和模型配置")
+    assert reply.content.endswith("</result>")
+    assert sorted(reads) == sorted(notices), "文件漏读或重复读取"
     payload = reply.content.removeprefix("<result>").removesuffix("</result>")
-    result = json.loads(payload)
-    return events, result
+    return batch_id, events, json.loads(payload)
 ```
 
 
 ```python
-events, result = await run_batch(2)
-for event in events:
-    if event["phase"] == "start":
-        print(event["subagent_type"], "收到", event["description"])
+batch_id, events, result = await run_batch(2)
 print("找到的原文总数", result["found"])
 print("确认有误", result["confirmed"])
 print("核对无误", result["rejected"])
@@ -264,30 +297,33 @@ print("尚未复核", result["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-    reviewer 收到 "poster.txt"
-    reviewer 收到 "mail.txt"
-    reviewer 收到 "web.txt"
-    verifier 收到 "start=14:30"
-    verifier 收到 "room=A201"
+    主调用 eval f2aeccba 工具状态 success
+    5b50dc49 reviewer "poster.txt" complete
+    dce96466 reviewer "mail.txt" complete
+    eb0af7b9 reviewer "web.txt" complete
+    b5d23319 verifier "start=14:30" complete
+    6510944e verifier "room=A201" complete
     找到的原文总数 4
     确认有误 ['start=14:30']
     核对无误 ['room=A201']
     尚未复核 ['fee=20']
 
 
-网页读到了。复核员收到的却是 `start=14:30` 和 `room=A201`。票价排在第三位，因而留在“尚未复核”一栏。即使网页最先读完，结果也一样，因为第 3 节的代码按文件传入的顺序安排复核。
+第一行列出的三个文件里有 `web.txt`。再看两条 `verifier` 记录，复核员收到的是 `start=14:30` 和 `room=A201`。票价排在第三位，所以留在“尚未复核”一栏。即使网页最先读完，结果也一样。
 
-再看一个容易忽略的细节。假如海报读了两次，网页一次也没读，总次数仍然是三次。所以 `run_batch` 会核对实际读过的文件名，下面的 `check_run` 还会用任务编号把开始和结束事件一一配对，检查每个角色接到的内容。
+还有一种错误，单看汇总很难发现。假设邮件里的时间被误抄成了海报上的房间号，四行原文去重后仍然是同样的三条。为此，下面的检查会把每份摘录和对应的文件逐行比较。
+
+每轮的 `eval` 请求都有自己的编号。核对时先确认所有事件都来自这轮请求，再看每个子任务的开始和结束是否成对。输出里只显示编号的一部分，检查时用的是完整编号。
 
 
 ```python
-def check_run(events, result, limit):
+def check_run(batch_id, events, result, limit):
     import json
 
     started = {}
     done = set()
     for event in events:
-        assert event["eval_id"] == "batch", "混入另一轮调度"
+        assert event["eval_id"] == batch_id, "混入另一轮调度"
         call_id = event["id"]
         if event["phase"] == "start":
             assert call_id not in started, "同一任务重复开始"
@@ -296,7 +332,7 @@ def check_run(events, result, limit):
             assert event["phase"] == "complete", "子任务出错"
             assert call_id in started and call_id not in done, "结束事件无法配对"
             done.add(call_id)
-    assert done == set(started), "有任务尚未完成"
+    assert done == set(started), "缺少子任务的完成记录"
 
     # 从最初的三份材料人工列出答案，与解释器的返回值分开核对。
     unique = ["start=14:30", "room=A201", "fee=20"]
@@ -304,6 +340,8 @@ def check_run(events, result, limit):
     expected = [("reviewer", name) for name in ("poster.txt", "mail.txt", "web.txt")]
     expected += [("verifier", line) for line in checked]
     assert sorted(started.values()) == sorted(expected), "核对文件名和复核请求"
+    expected_lines = {name: text.splitlines() for name, text in notices.items()}
+    assert result["byFile"] == expected_lines, "逐份核对摘录和原文"
     assert result["found"] == 4
     assert result["confirmed"] == [item for item in checked if item != "room=A201"]
     assert result["rejected"] == [item for item in checked if item == "room=A201"]
@@ -312,7 +350,7 @@ def check_run(events, result, limit):
 
 
 ```python
-check_run(events, result, 2)
+check_run(batch_id, events, result, 2)
 print("三份通知均已读取，两条不同的信息经过复核。")
 ```
 
@@ -326,14 +364,21 @@ print("三份通知均已读取，两条不同的信息经过复核。")
 
 ```python
 limit = 3
-more_events, more = await run_batch(limit)
-check_run(more_events, more, limit)
+more_id, more_events, more = await run_batch(limit)
+check_run(more_id, more_events, more, limit)
 print("确认有误", more["confirmed"])
 print("核对无误", more["rejected"])
 print("尚未复核", more["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
+    主调用 eval 97e5a8d3 工具状态 success
+    3f801304 reviewer "poster.txt" complete
+    2a921e73 reviewer "mail.txt" complete
+    e28f03f5 reviewer "web.txt" complete
+    5826ed51 verifier "start=14:30" complete
+    3dce93f3 verifier "room=A201" complete
+    2d28d3f6 verifier "fee=20" complete
     确认有误 ['start=14:30', 'fee=20']
     核对无误 ['room=A201']
     尚未复核 []
@@ -341,29 +386,31 @@ print("尚未复核", more["unreviewed"])
 
 现在“确认有误”一栏多了 `fee=20`。两轮读到的通知完全一样，第二轮多做了一次复核，才查出了网页上的错误。
 
-你也可以把上一格的 `limit` 改成 `1` 再运行。开场时间仍会报错，房间号和票价都应该列在“尚未复核”里。试完后把它改回 `3`。
+你也可以把上一格的 `limit` 改成 `1` 再运行。“确认有误”里应该只剩开场时间，房间号和票价都列在“尚未复核”里。试完后把它改回 `3`。
 
-还有一种情况值得检查。假设汇总结果看起来完全正确，日志里却少了最后一条完成记录，还能确认这一批任务都完成了吗？下面沿用第一轮的结果，删掉一条事件再检查，不会再次调用模型。
+还有一种情况值得检查。假设汇总结果看起来完全正确，日志里却少了最后一条完成记录，还能确认这一批任务都完成了吗？下面沿用第一轮的结果，用 `events[:-1]` 取出除最后一条以外的事件再检查，不会再次调用模型。
 
 
 ```python
 # 模拟日志丢失一条完成事件，保留看起来正确的汇总。
 try:
-    check_run(events[:-1], result, 2)
+    check_run(batch_id, events[:-1], result, 2)
 except AssertionError as error:
-    print("不能确认整批完成，原因是", error)
+    print("这份日志不完整，原因是", error)
 else:
     raise AssertionError("缺失完成事件却通过了检查")
 ```
 
-    不能确认整批完成，原因是 有任务尚未完成
+    这份日志不完整，原因是 缺少子任务的完成记录
 
+
+少一条记录不能说明任务失败。第一轮的任务已经完成，切片也没有改动原来的 `events`。这次检查指出的是，单凭删减后的日志无法证实所有任务都已完成。
 
 ## 如果结果和预期不同
 
 缺少 `langchain_quickjs` 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 `uv sync --project notebooks --locked`，然后选择 `notebooks/.venv` 对应的内核。
 
-如果某条信息没出现在结果里，先查 `start` 事件里的文件名或原文，再用同一条 `id` 找对应的 `complete` 或 `error`。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。
+如果本轮出现 `error`，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 `events`。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。
 
 本例的三份通知都按固定格式填写，逐行去重就够用了。实际审稿中，“下午两点”和“14:00”可能说的是同一件事，按原文比较会把它们保留为两条。遇到这种情况，可以先统一时间格式，同时保留两处原文和出处，方便复核。
 

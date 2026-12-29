@@ -7803,7 +7803,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <blockquote>
-<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>6158a8c82269</code>。</p>
+<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>5bca9f807078</code>。</p>
 </blockquote>
 </div>
 </div>
@@ -7828,15 +7828,19 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="1.-%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5%E5%92%8C%E4%B8%BB%E5%8A%9E%E6%96%B9%E5%AE%9A%E7%A8%BF">1. 活动通知和主办方定稿<a class="anchor-link" href="#1.-%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5%E5%92%8C%E4%B8%BB%E5%8A%9E%E6%96%B9%E5%AE%9A%E7%A8%BF">¶</a></h2><p>按<a href="../README.md">运行说明</a>准备 Python 3.12 环境，从第一格往下运行即可。默认的 <code>offline</code> 模式不需要 API Key。模型的回复事先写好，读文件、执行 JavaScript 和调用子 Agent 都在本地实际完成。</p>
+<h2 id="1.-%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5%E5%92%8C%E4%B8%BB%E5%8A%9E%E6%96%B9%E5%AE%9A%E7%A8%BF">1. 活动通知和主办方定稿<a class="anchor-link" href="#1.-%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5%E5%92%8C%E4%B8%BB%E5%8A%9E%E6%96%B9%E5%AE%9A%E7%A8%BF">¶</a></h2><p>按<a href="../README.md">运行说明</a>准备 Python 3.12 环境，选好内核（执行各个代码格的 Python 进程）后，从第一格往下运行。默认的 <code>offline</code> 模式不需要 API Key。模型的回复事先写好，读文件、执行 JavaScript 和调用子 Agent 都在本地实际完成。</p>
 <p>正文讲解接口时用的是 deepagents 0.7.8。这里和其他 Notebook 共用一份依赖锁，下面会打印本次运行的版本。</p>
 <h3 id="%E7%A1%85%E6%B5%81%E7%9C%9F%E5%AE%9E%E6%A8%A1%E5%9E%8B%EF%BC%88live%EF%BC%89">硅流真实模型（live）<a class="anchor-link" href="#%E7%A1%85%E6%B5%81%E7%9C%9F%E5%AE%9E%E6%A8%A1%E5%9E%8B%EF%BC%88live%EF%BC%89">¶</a></h3><p>真实模型待验证，下面的运行记录来自离线实验。</p>
-<p>如需试用真实模型，按<a href="../README.md#live-models">模型配置说明</a>填写 <code>SILICONFLOW_API_KEY</code> 和完整的 <code>MODEL_NAME</code>，设置 <code>COURSE_MODE=live</code> 后重启内核。模型需要支持工具调用和结构化输出。按默认参数跑完两轮，共会启动 11 次子 Agent，每次可能请求模型多次，请留意费用。</p>
-<p>切换到 live 后，读通知和核对定稿的工作交给真实模型。主 Agent 仍然执行下文给出的 JavaScript，方便比较复核上限不同时的结果。本例没有测试模型自行编写工作流的能力。</p>
+<p>如需试用真实模型，先按<a href="../README.md#live-models">模型配置说明</a>在本地 <code>.env</code> 中填写 <code>SILICONFLOW_API_KEY</code> 和完整的 <code>MODEL_NAME</code>。然后在仓库根目录执行以下命令。只填写密钥不会自动切换模式。</p>
+<div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>notebooks<span class="w"> </span>--locked<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>course_notebooks.run<span class="w"> </span>ch16-dynamic-subagents<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--mode<span class="w"> </span>live<span class="w"> </span>--output-dir<span class="w"> </span>artifacts/notebooks-live
+</pre></div>
+<p>模型需要支持工具调用和结构化输出。按默认参数跑完两轮，共会启动 11 次子 Agent。一次子任务可能多次请求模型，费用按服务商的规则计算。</p>
+<p>切换到 live 后，读通知和核对定稿的工作交给真实模型。主 Agent 仍按脚本调用解释器，执行下文给出的 JavaScript，方便比较复核上限不同时的结果。本例没有测试模型自行编写工作流的能力。</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-03">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell celltag_ch16-setup" id="cell-id=ch16-03">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7849,6 +7853,7 @@ a.anchor-link {
 <span class="kn">from</span><span class="w"> </span><span class="nn">importlib.metadata</span><span class="w"> </span><span class="kn">import</span> <span class="n">version</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">tempfile</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemporaryDirectory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">uuid</span><span class="w"> </span><span class="kn">import</span> <span class="n">uuid4</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">course_notebooks.nbtools</span><span class="w"> </span><span class="kn">import</span> <span class="n">show_runtime</span>
 
@@ -7907,7 +7912,7 @@ web.txt ['fee=20']
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ch16-05">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_ch16-setup" id="cell-id=ch16-05">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7970,11 +7975,12 @@ web.txt ['fee=20']
 </tr>
 </tbody>
 </table>
+<p>返回值中还保留了一份按文件名排列的摘录 <code>byFile</code>。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。</p>
 <p>这一格只保存代码。到第 5 节运行主 Agent 时，QuickJS 才会执行它。</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ch16-07">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_ch16-setup" id="cell-id=ch16-07">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8007,6 +8013,7 @@ web.txt ['fee=20']
 <span class="s2">})));</span>
 
 <span class="s2">JSON.stringify({</span>
+<span class="s2">  byFile: Object.fromEntries(files.map((file, i) =&gt; [file, reports[i].lines])),</span>
 <span class="s2">  found: lines.length,</span>
 <span class="s2">  confirmed: batch.filter((line, i) =&gt; verdicts[i].confirmed),</span>
 <span class="s2">  rejected: batch.filter((line, i) =&gt; !verdicts[i].confirmed),</span>
@@ -8031,7 +8038,7 @@ web.txt ['fee=20']
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ch16-09">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_ch16-setup" id="cell-id=ch16-09">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8077,7 +8084,7 @@ web.txt ['fee=20']
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ch16-11">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_ch16-setup" id="cell-id=ch16-11">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8089,7 +8096,7 @@ web.txt ['fee=20']
 <span class="kn">from</span><span class="w"> </span><span class="nn">langchain_quickjs</span><span class="w"> </span><span class="kn">import</span> <span class="n">CodeInterpreterMiddleware</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">make_agent</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">limit</span><span class="p">):</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">make_agent</span><span class="p">(</span><span class="n">reader</span><span class="p">,</span> <span class="n">limit</span><span class="p">,</span> <span class="n">batch_id</span><span class="p">):</span>
     <span class="n">members</span> <span class="o">=</span> <span class="p">[</span>
         <span class="p">{</span>
             <span class="s2">"name"</span><span class="p">:</span> <span class="s2">"reviewer"</span><span class="p">,</span> <span class="s2">"description"</span><span class="p">:</span> <span class="s2">"逐行读取一份通知"</span><span class="p">,</span>
@@ -8108,7 +8115,7 @@ web.txt ['fee=20']
     <span class="p">]</span>
     <span class="n">code</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"const files = </span><span class="si">{</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="nb">list</span><span class="p">(</span><span class="n">notices</span><span class="p">))</span><span class="si">}</span><span class="s2">, limit = </span><span class="si">{</span><span class="n">limit</span><span class="si">}</span><span class="s2">;</span><span class="se">\n</span><span class="s2">"</span> <span class="o">+</span> <span class="n">workflow</span>
     <span class="n">parent</span> <span class="o">=</span> <span class="n">ScriptedChatModel</span><span class="p">(</span><span class="n">responses</span><span class="o">=</span><span class="p">[</span>
-        <span class="n">request</span><span class="p">(</span><span class="s2">"eval"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"code"</span><span class="p">:</span> <span class="n">code</span><span class="p">},</span> <span class="s2">"batch"</span><span class="p">),</span>
+        <span class="n">request</span><span class="p">(</span><span class="s2">"eval"</span><span class="p">,</span> <span class="p">{</span><span class="s2">"code"</span><span class="p">:</span> <span class="n">code</span><span class="p">},</span> <span class="n">batch_id</span><span class="p">),</span>
         <span class="n">AIMessage</span><span class="p">(</span><span class="n">content</span><span class="o">=</span><span class="s2">"本轮结束。"</span><span class="p">),</span>
     <span class="p">])</span>
     <span class="k">with</span> <span class="n">warnings</span><span class="o">.</span><span class="n">catch_warnings</span><span class="p">():</span>
@@ -8128,11 +8135,22 @@ web.txt ['fee=20']
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="5.-%E7%AC%AC%E4%B8%80%E8%BD%AE%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B2%A1%E6%9F%A5%E5%87%BA%E7%A5%A8%E4%BB%B7%E6%9C%89%E8%AF%AF%EF%BC%9F">5. 第一轮为什么没查出票价有误？<a class="anchor-link" href="#5.-%E7%AC%AC%E4%B8%80%E8%BD%AE%E4%B8%BA%E4%BB%80%E4%B9%88%E6%B2%A1%E6%9F%A5%E5%87%BA%E7%A5%A8%E4%BB%B7%E6%9C%89%E8%AF%AF%EF%BC%9F">¶</a></h2><p>活动免费，网页上却写着 20 元。第一轮核对下来，错误清单里只有开场时间。</p>
-<p>单看这份清单，很难判断是漏读了网页，还是读到了票价却没轮到复核。把 <code>limit</code> 设为 <code>2</code> 跑一次。先在“已读取的文件”里找 <code>web.txt</code>，再看复核员收到的两条原文里有没有 <code>fee=20</code>。</p>
+<p>单看这份清单，很难判断是漏读了网页，还是读到了票价却没轮到复核。这次把 <code>limit</code> 设为 <code>2</code>。先在“已读取的文件”里找 <code>web.txt</code>，再看两条 <code>verifier</code> 记录里有没有 <code>fee=20</code>。</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs" id="cell-id=ch16-13">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-13">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>每个子任务开始时，框架会记下编号、角色和输入。任务结束时，框架用同一个编号报告结果。下面的 <code>show_tasks</code> 按编号把这两条记录放在一起，方便查看。</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_ch16-setup" id="cell-id=ch16-14">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8140,15 +8158,48 @@ web.txt ['fee=20']
 <div class="jp-InputPrompt jp-InputArea-prompt">In [6]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">show_tasks</span><span class="p">(</span><span class="n">events</span><span class="p">):</span>
+    <span class="n">starts</span> <span class="o">=</span> <span class="p">{</span><span class="n">e</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]:</span> <span class="n">e</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">events</span> <span class="k">if</span> <span class="n">e</span><span class="p">[</span><span class="s2">"phase"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"start"</span><span class="p">}</span>
+    <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">event</span><span class="p">[</span><span class="s2">"phase"</span><span class="p">]</span> <span class="o">!=</span> <span class="s2">"start"</span><span class="p">:</span>
+            <span class="k">assert</span> <span class="n">event</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span> <span class="ow">in</span> <span class="n">starts</span><span class="p">,</span> <span class="s2">"找不到对应的开始记录"</span>
+            <span class="n">task</span> <span class="o">=</span> <span class="n">starts</span><span class="p">[</span><span class="n">event</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]]</span>
+            <span class="nb">print</span><span class="p">(</span><span class="n">task</span><span class="p">[</span><span class="s2">"id"</span><span class="p">][</span><span class="o">-</span><span class="mi">8</span><span class="p">:],</span> <span class="n">task</span><span class="p">[</span><span class="s2">"subagent_type"</span><span class="p">],</span> <span class="n">task</span><span class="p">[</span><span class="s2">"description"</span><span class="p">],</span> <span class="n">event</span><span class="p">[</span><span class="s2">"phase"</span><span class="p">])</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-15">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>下面用 <code>async def</code> 定义 <code>run_batch</code>，执行这一格只会定义函数。到下一格执行 <code>await run_batch(2)</code> 时，主 Agent 才会调用解释器。运行期间，<code>async for</code> 每收到一条消息就处理一条。</p>
+<p><code>show_tasks</code> 输出的最后一列是子任务的状态。看到 <code>error</code> 时，可以直接在同一行找到出错的角色和输入。</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_ch16-setup" id="cell-id=ch16-16">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">run_batch</span><span class="p">(</span><span class="n">limit</span><span class="p">):</span>
     <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">limit</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="nb">int</span> <span class="ow">or</span> <span class="n">limit</span> <span class="o">&lt;</span> <span class="mi">0</span><span class="p">:</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="s2">"复核上限应为非负整数"</span><span class="p">)</span>
+    <span class="n">batch_id</span> <span class="o">=</span> <span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span>
     <span class="n">reads</span><span class="p">,</span> <span class="n">events</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[]</span>
     <span class="k">with</span> <span class="n">TemporaryDirectory</span><span class="p">()</span> <span class="k">as</span> <span class="n">directory</span><span class="p">:</span>
         <span class="n">folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">directory</span><span class="p">)</span>
         <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">notices</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
             <span class="p">(</span><span class="n">folder</span> <span class="o">/</span> <span class="n">name</span><span class="p">)</span><span class="o">.</span><span class="n">write_text</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">)</span>
-        <span class="n">agent</span> <span class="o">=</span> <span class="n">make_agent</span><span class="p">(</span><span class="n">make_reader</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">reads</span><span class="p">),</span> <span class="n">limit</span><span class="p">)</span>
+        <span class="n">agent</span> <span class="o">=</span> <span class="n">make_agent</span><span class="p">(</span><span class="n">make_reader</span><span class="p">(</span><span class="n">folder</span><span class="p">,</span> <span class="n">reads</span><span class="p">),</span> <span class="n">limit</span><span class="p">,</span> <span class="n">batch_id</span><span class="p">)</span>
         <span class="n">inputs</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"messages"</span><span class="p">:</span> <span class="p">[{</span><span class="s2">"role"</span><span class="p">:</span> <span class="s2">"user"</span><span class="p">,</span> <span class="s2">"content"</span><span class="p">:</span> <span class="s2">"按工作流核对活动通知。"</span><span class="p">}]}</span>
         <span class="k">async</span> <span class="k">for</span> <span class="n">kind</span><span class="p">,</span> <span class="n">data</span> <span class="ow">in</span> <span class="n">agent</span><span class="o">.</span><span class="n">astream</span><span class="p">(</span><span class="n">inputs</span><span class="p">,</span> <span class="n">stream_mode</span><span class="o">=</span><span class="p">[</span><span class="s2">"custom"</span><span class="p">,</span> <span class="s2">"values"</span><span class="p">]):</span>
             <span class="c1"># 每个子任务开始、完成或出错时，框架都会发出事件。</span>
@@ -8158,35 +8209,39 @@ web.txt ['fee=20']
             <span class="k">if</span> <span class="n">kind</span> <span class="o">==</span> <span class="s2">"values"</span><span class="p">:</span>
                 <span class="n">messages</span> <span class="o">=</span> <span class="n">data</span><span class="p">[</span><span class="s2">"messages"</span><span class="p">]</span>
 
-    <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">reads</span><span class="p">)</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">notices</span><span class="p">),</span> <span class="s2">"文件漏读或重复读取"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"已读取的文件"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">reads</span><span class="p">))</span>
-    <span class="n">calls</span> <span class="o">=</span> <span class="p">[</span><span class="n">call</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">messages</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">AIMessage</span><span class="p">)</span> <span class="k">for</span> <span class="n">call</span> <span class="ow">in</span> <span class="n">m</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">]</span>
-    <span class="k">assert</span> <span class="p">[(</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">]</span> <span class="o">==</span> <span class="p">[(</span><span class="s2">"eval"</span><span class="p">,</span> <span class="s2">"batch"</span><span class="p">)]</span>
+    <span class="n">calls</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">message</span> <span class="ow">in</span> <span class="n">messages</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">message</span><span class="p">,</span> <span class="n">AIMessage</span><span class="p">):</span>
+            <span class="n">calls</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="n">message</span><span class="o">.</span><span class="n">tool_calls</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="p">[(</span><span class="n">c</span><span class="p">[</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">c</span><span class="p">[</span><span class="s2">"id"</span><span class="p">])</span> <span class="k">for</span> <span class="n">c</span> <span class="ow">in</span> <span class="n">calls</span><span class="p">]</span> <span class="o">==</span> <span class="p">[(</span><span class="s2">"eval"</span><span class="p">,</span> <span class="n">batch_id</span><span class="p">)]</span>
     <span class="n">reply</span><span class="p">,</span> <span class="o">=</span> <span class="p">[</span><span class="n">m</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">messages</span> <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">m</span><span class="p">,</span> <span class="n">ToolMessage</span><span class="p">)]</span>
-    <span class="k">assert</span> <span class="n">reply</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"eval"</span> <span class="ow">and</span> <span class="n">reply</span><span class="o">.</span><span class="n">tool_call_id</span> <span class="o">==</span> <span class="s2">"batch"</span>
-    <span class="k">assert</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span> <span class="o">==</span> <span class="s2">"success"</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">content</span>
-    <span class="c1"># 当前 QuickJS 版本用 &lt;result&gt; 包裹最后一个表达式的值。</span>
-    <span class="k">assert</span> <span class="n">reply</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"&lt;result&gt;"</span><span class="p">)</span> <span class="ow">and</span> <span class="n">reply</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"&lt;/result&gt;"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">reply</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"eval"</span> <span class="ow">and</span> <span class="n">reply</span><span class="o">.</span><span class="n">tool_call_id</span> <span class="o">==</span> <span class="n">batch_id</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"已读取的文件"</span><span class="p">,</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">reads</span><span class="p">))</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"主调用"</span><span class="p">,</span> <span class="n">calls</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="s2">"name"</span><span class="p">],</span> <span class="n">batch_id</span><span class="p">[:</span><span class="mi">8</span><span class="p">],</span> <span class="s2">"工具状态"</span><span class="p">,</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span><span class="p">)</span>
+    <span class="n">show_tasks</span><span class="p">(</span><span class="n">events</span><span class="p">)</span>
+    <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">e</span><span class="p">[</span><span class="s2">"phase"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"error"</span> <span class="k">for</span> <span class="n">e</span> <span class="ow">in</span> <span class="n">events</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"本轮有子任务出错，请查看上方的 error 记录"</span><span class="p">)</span>
+    <span class="c1"># 解释器报错时也可能收到工具消息，必须检查返回的内容。</span>
+    <span class="k">if</span> <span class="n">reply</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="s2">"success"</span> <span class="ow">or</span> <span class="ow">not</span> <span class="n">reply</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s2">"&lt;result&gt;"</span><span class="p">):</span>
+        <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="s2">"解释器未返回有效结果，请检查工具调用和模型配置"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="n">reply</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">endswith</span><span class="p">(</span><span class="s2">"&lt;/result&gt;"</span><span class="p">)</span>
+    <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">reads</span><span class="p">)</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">notices</span><span class="p">),</span> <span class="s2">"文件漏读或重复读取"</span>
     <span class="n">payload</span> <span class="o">=</span> <span class="n">reply</span><span class="o">.</span><span class="n">content</span><span class="o">.</span><span class="n">removeprefix</span><span class="p">(</span><span class="s2">"&lt;result&gt;"</span><span class="p">)</span><span class="o">.</span><span class="n">removesuffix</span><span class="p">(</span><span class="s2">"&lt;/result&gt;"</span><span class="p">)</span>
-    <span class="n">result</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">events</span><span class="p">,</span> <span class="n">result</span>
+    <span class="k">return</span> <span class="n">batch_id</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">json</span><span class="o">.</span><span class="n">loads</span><span class="p">(</span><span class="n">payload</span><span class="p">)</span>
 </pre></div>
 </div>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-14">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-17">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [7]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">events</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">run_batch</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
-<span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
-    <span class="k">if</span> <span class="n">event</span><span class="p">[</span><span class="s2">"phase"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"start"</span><span class="p">:</span>
-        <span class="nb">print</span><span class="p">(</span><span class="n">event</span><span class="p">[</span><span class="s2">"subagent_type"</span><span class="p">],</span> <span class="s2">"收到"</span><span class="p">,</span> <span class="n">event</span><span class="p">[</span><span class="s2">"description"</span><span class="p">])</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">batch_id</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">run_batch</span><span class="p">(</span><span class="mi">2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"找到的原文总数"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"found"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"确认有误"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"confirmed"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"核对无误"</span><span class="p">,</span> <span class="n">result</span><span class="p">[</span><span class="s2">"rejected"</span><span class="p">])</span>
@@ -8204,11 +8259,12 @@ web.txt ['fee=20']
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-reviewer 收到 "poster.txt"
-reviewer 收到 "mail.txt"
-reviewer 收到 "web.txt"
-verifier 收到 "start=14:30"
-verifier 收到 "room=A201"
+主调用 eval f2aeccba 工具状态 success
+5b50dc49 reviewer "poster.txt" complete
+dce96466 reviewer "mail.txt" complete
+eb0af7b9 reviewer "web.txt" complete
+b5d23319 verifier "start=14:30" complete
+6510944e verifier "room=A201" complete
 找到的原文总数 4
 确认有误 ['start=14:30']
 核对无误 ['room=A201']
@@ -8219,32 +8275,33 @@ verifier 收到 "room=A201"
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-15">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-18">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>网页读到了。复核员收到的却是 <code>start=14:30</code> 和 <code>room=A201</code>。票价排在第三位，因而留在“尚未复核”一栏。即使网页最先读完，结果也一样，因为第 3 节的代码按文件传入的顺序安排复核。</p>
-<p>再看一个容易忽略的细节。假如海报读了两次，网页一次也没读，总次数仍然是三次。所以 <code>run_batch</code> 会核对实际读过的文件名，下面的 <code>check_run</code> 还会用任务编号把开始和结束事件一一配对，检查每个角色接到的内容。</p>
+<p>第一行列出的三个文件里有 <code>web.txt</code>。再看两条 <code>verifier</code> 记录，复核员收到的是 <code>start=14:30</code> 和 <code>room=A201</code>。票价排在第三位，所以留在“尚未复核”一栏。即使网页最先读完，结果也一样。</p>
+<p>还有一种错误，单看汇总很难发现。假设邮件里的时间被误抄成了海报上的房间号，四行原文去重后仍然是同样的三条。为此，下面的检查会把每份摘录和对应的文件逐行比较。</p>
+<p>每轮的 <code>eval</code> 请求都有自己的编号。核对时先确认所有事件都来自这轮请求，再看每个子任务的开始和结束是否成对。输出里只显示编号的一部分，检查时用的是完整编号。</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_check-dispatches" id="cell-id=ch16-16">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell jp-mod-noOutputs celltag_check-dispatches celltag_ch16-setup" id="cell-id=ch16-19">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [8]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">check_run</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">limit</span><span class="p">):</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="k">def</span><span class="w"> </span><span class="nf">check_run</span><span class="p">(</span><span class="n">batch_id</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="n">limit</span><span class="p">):</span>
     <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 
     <span class="n">started</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="n">done</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">event</span> <span class="ow">in</span> <span class="n">events</span><span class="p">:</span>
-        <span class="k">assert</span> <span class="n">event</span><span class="p">[</span><span class="s2">"eval_id"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"batch"</span><span class="p">,</span> <span class="s2">"混入另一轮调度"</span>
+        <span class="k">assert</span> <span class="n">event</span><span class="p">[</span><span class="s2">"eval_id"</span><span class="p">]</span> <span class="o">==</span> <span class="n">batch_id</span><span class="p">,</span> <span class="s2">"混入另一轮调度"</span>
         <span class="n">call_id</span> <span class="o">=</span> <span class="n">event</span><span class="p">[</span><span class="s2">"id"</span><span class="p">]</span>
         <span class="k">if</span> <span class="n">event</span><span class="p">[</span><span class="s2">"phase"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"start"</span><span class="p">:</span>
             <span class="k">assert</span> <span class="n">call_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">started</span><span class="p">,</span> <span class="s2">"同一任务重复开始"</span>
@@ -8253,7 +8310,7 @@ verifier 收到 "room=A201"
             <span class="k">assert</span> <span class="n">event</span><span class="p">[</span><span class="s2">"phase"</span><span class="p">]</span> <span class="o">==</span> <span class="s2">"complete"</span><span class="p">,</span> <span class="s2">"子任务出错"</span>
             <span class="k">assert</span> <span class="n">call_id</span> <span class="ow">in</span> <span class="n">started</span> <span class="ow">and</span> <span class="n">call_id</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">done</span><span class="p">,</span> <span class="s2">"结束事件无法配对"</span>
             <span class="n">done</span><span class="o">.</span><span class="n">add</span><span class="p">(</span><span class="n">call_id</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="n">done</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">started</span><span class="p">),</span> <span class="s2">"有任务尚未完成"</span>
+    <span class="k">assert</span> <span class="n">done</span> <span class="o">==</span> <span class="nb">set</span><span class="p">(</span><span class="n">started</span><span class="p">),</span> <span class="s2">"缺少子任务的完成记录"</span>
 
     <span class="c1"># 从最初的三份材料人工列出答案，与解释器的返回值分开核对。</span>
     <span class="n">unique</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"start=14:30"</span><span class="p">,</span> <span class="s2">"room=A201"</span><span class="p">,</span> <span class="s2">"fee=20"</span><span class="p">]</span>
@@ -8261,6 +8318,8 @@ verifier 收到 "room=A201"
     <span class="n">expected</span> <span class="o">=</span> <span class="p">[(</span><span class="s2">"reviewer"</span><span class="p">,</span> <span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"poster.txt"</span><span class="p">,</span> <span class="s2">"mail.txt"</span><span class="p">,</span> <span class="s2">"web.txt"</span><span class="p">)]</span>
     <span class="n">expected</span> <span class="o">+=</span> <span class="p">[(</span><span class="s2">"verifier"</span><span class="p">,</span> <span class="n">line</span><span class="p">)</span> <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="n">checked</span><span class="p">]</span>
     <span class="k">assert</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">started</span><span class="o">.</span><span class="n">values</span><span class="p">())</span> <span class="o">==</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">expected</span><span class="p">),</span> <span class="s2">"核对文件名和复核请求"</span>
+    <span class="n">expected_lines</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="n">text</span><span class="o">.</span><span class="n">splitlines</span><span class="p">()</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">text</span> <span class="ow">in</span> <span class="n">notices</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+    <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"byFile"</span><span class="p">]</span> <span class="o">==</span> <span class="n">expected_lines</span><span class="p">,</span> <span class="s2">"逐份核对摘录和原文"</span>
     <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"found"</span><span class="p">]</span> <span class="o">==</span> <span class="mi">4</span>
     <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"confirmed"</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">checked</span> <span class="k">if</span> <span class="n">item</span> <span class="o">!=</span> <span class="s2">"room=A201"</span><span class="p">]</span>
     <span class="k">assert</span> <span class="n">result</span><span class="p">[</span><span class="s2">"rejected"</span><span class="p">]</span> <span class="o">==</span> <span class="p">[</span><span class="n">item</span> <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">checked</span> <span class="k">if</span> <span class="n">item</span> <span class="o">==</span> <span class="s2">"room=A201"</span><span class="p">]</span>
@@ -8270,15 +8329,15 @@ verifier 收到 "room=A201"
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-17">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-20">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [9]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="n">check_run</span><span class="p">(</span><span class="n">events</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">check_run</span><span class="p">(</span><span class="n">batch_id</span><span class="p">,</span> <span class="n">events</span><span class="p">,</span> <span class="n">result</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"三份通知均已读取，两条不同的信息经过复核。"</span><span class="p">)</span>
 </pre></div>
 </div>
@@ -8299,7 +8358,7 @@ verifier 收到 "room=A201"
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-18">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-21">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8309,17 +8368,17 @@ verifier 收到 "room=A201"
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-19">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-22">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [10]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">limit</span> <span class="o">=</span> <span class="mi">3</span>
-<span class="n">more_events</span><span class="p">,</span> <span class="n">more</span> <span class="o">=</span> <span class="k">await</span> <span class="n">run_batch</span><span class="p">(</span><span class="n">limit</span><span class="p">)</span>
-<span class="n">check_run</span><span class="p">(</span><span class="n">more_events</span><span class="p">,</span> <span class="n">more</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
+<span class="n">more_id</span><span class="p">,</span> <span class="n">more_events</span><span class="p">,</span> <span class="n">more</span> <span class="o">=</span> <span class="k">await</span> <span class="n">run_batch</span><span class="p">(</span><span class="n">limit</span><span class="p">)</span>
+<span class="n">check_run</span><span class="p">(</span><span class="n">more_id</span><span class="p">,</span> <span class="n">more_events</span><span class="p">,</span> <span class="n">more</span><span class="p">,</span> <span class="n">limit</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"确认有误"</span><span class="p">,</span> <span class="n">more</span><span class="p">[</span><span class="s2">"confirmed"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"核对无误"</span><span class="p">,</span> <span class="n">more</span><span class="p">[</span><span class="s2">"rejected"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"尚未复核"</span><span class="p">,</span> <span class="n">more</span><span class="p">[</span><span class="s2">"unreviewed"</span><span class="p">])</span>
@@ -8336,6 +8395,13 @@ verifier 收到 "room=A201"
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
+主调用 eval 97e5a8d3 工具状态 success
+3f801304 reviewer "poster.txt" complete
+2a921e73 reviewer "mail.txt" complete
+e28f03f5 reviewer "web.txt" complete
+5826ed51 verifier "start=14:30" complete
+3dce93f3 verifier "room=A201" complete
+2d28d3f6 verifier "fee=20" complete
 确认有误 ['start=14:30', 'fee=20']
 核对无误 ['room=A201']
 尚未复核 []
@@ -8345,31 +8411,31 @@ verifier 收到 "room=A201"
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-20">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-23">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>现在“确认有误”一栏多了 <code>fee=20</code>。两轮读到的通知完全一样，第二轮多做了一次复核，才查出了网页上的错误。</p>
-<p>你也可以把上一格的 <code>limit</code> 改成 <code>1</code> 再运行。开场时间仍会报错，房间号和票价都应该列在“尚未复核”里。试完后把它改回 <code>3</code>。</p>
-<p>还有一种情况值得检查。假设汇总结果看起来完全正确，日志里却少了最后一条完成记录，还能确认这一批任务都完成了吗？下面沿用第一轮的结果，删掉一条事件再检查，不会再次调用模型。</p>
+<p>你也可以把上一格的 <code>limit</code> 改成 <code>1</code> 再运行。“确认有误”里应该只剩开场时间，房间号和票价都列在“尚未复核”里。试完后把它改回 <code>3</code>。</p>
+<p>还有一种情况值得检查。假设汇总结果看起来完全正确，日志里却少了最后一条完成记录，还能确认这一批任务都完成了吗？下面沿用第一轮的结果，用 <code>events[:-1]</code> 取出除最后一条以外的事件再检查，不会再次调用模型。</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-21">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ch16-24">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [11]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [12]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># 模拟日志丢失一条完成事件，保留看起来正确的汇总。</span>
 <span class="k">try</span><span class="p">:</span>
-    <span class="n">check_run</span><span class="p">(</span><span class="n">events</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+    <span class="n">check_run</span><span class="p">(</span><span class="n">batch_id</span><span class="p">,</span> <span class="n">events</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">result</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
 <span class="k">except</span> <span class="ne">AssertionError</span> <span class="k">as</span> <span class="n">error</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"不能确认整批完成，原因是"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
+    <span class="nb">print</span><span class="p">(</span><span class="s2">"这份日志不完整，原因是"</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span>
 <span class="k">else</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">AssertionError</span><span class="p">(</span><span class="s2">"缺失完成事件却通过了检查"</span><span class="p">)</span>
 </pre></div>
@@ -8384,21 +8450,22 @@ verifier 收到 "room=A201"
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>不能确认整批完成，原因是 有任务尚未完成
+<pre>这份日志不完整，原因是 缺少子任务的完成记录
 </pre>
 </div>
 </div>
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-22">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ch16-25">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>少一条记录不能说明任务失败。第一轮的任务已经完成，切片也没有改动原来的 <code>events</code>。这次检查指出的是，单凭删减后的日志无法证实所有任务都已完成。</p>
 <h2 id="%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">如果结果和预期不同<a class="anchor-link" href="#%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">¶</a></h2><p>缺少 <code>langchain_quickjs</code> 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 <code>uv sync --project notebooks --locked</code>，然后选择 <code>notebooks/.venv</code> 对应的内核。</p>
-<p>如果某条信息没出现在结果里，先查 <code>start</code> 事件里的文件名或原文，再用同一条 <code>id</code> 找对应的 <code>complete</code> 或 <code>error</code>。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。</p>
+<p>如果本轮出现 <code>error</code>，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 <code>events</code>。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。</p>
 <p>本例的三份通知都按固定格式填写，逐行去重就够用了。实际审稿中，“下午两点”和“14:00”可能说的是同一件事，按原文比较会把它们保留为两条。遇到这种情况，可以先统一时间格式，同时保留两处原文和出处，方便复核。</p>
 <style>
 body.jp-Notebook .jp-InputArea-editor pre { overflow-x: auto; }
