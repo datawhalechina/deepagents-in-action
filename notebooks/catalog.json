@@ -146,6 +146,18 @@
       "model": "optional",
       "services": [],
       "source_issue": 105
+    },
+    {
+      "id": "ch16-dynamic-subagents",
+      "chapter_id": "ch16-dynamic-subagents",
+      "title": "动态子 Agent 并行审查与复核",
+      "path": "ch16/01-dynamic-subagents.ipynb",
+      "dependencies": [
+        "quickjs"
+      ],
+      "model": "optional",
+      "services": [],
+      "source_issue": 181
     }
   ]
 }

@@ -23,6 +23,7 @@
 | 第 11 章：文件系统权限 | [Notebook](ch11/01-filesystem-permissions.ipynb) · [Markdown](ch11/01-filesystem-permissions.md) · [HTML](ch11/01-filesystem-permissions.html) | 规则顺序、默认允许、拒绝与人工审批 | 默认脚本模型；可选真实模型；自动清理的教学临时目录 |
 | 第 13 章：评分量规 | [Notebook](ch13/01-rubric-revision.ipynb) · [Markdown](ch13/01-rubric-revision.md) · [HTML](ch13/01-rubric-revision.html) | 最新报告取证、反馈修订、评分预算与验收判断 | 默认脚本模型；可选支持结构化输出的真实模型 |
 | 第 14 章：Streaming | [Notebook](ch14/01-streaming-projections.ipynb) · [Markdown](ch14/01-streaming-projections.md) · [HTML](ch14/01-streaming-projections.html) | 主、子投影与工具结果；custom、raw 顺序和晚订阅 | 默认脚本模型；可选真实模型 |
+| 第 16 章：Dynamic Subagents | [Notebook](ch16/01-dynamic-subagents.ipynb) · [Markdown](ch16/01-dynamic-subagents.md) · [HTML](ch16/01-dynamic-subagents.html) | 并行读取三份活动通知，对照任务记录检查哪些信息经过复核 | `quickjs` 可选依赖组（langchain-quickjs 0.3.8），子 Agent 可选真实模型 |
 <!-- course-notebook-index:end -->
 
 每份实验同时提供三种格式：Notebook 用于逐格运行，Markdown 可直接在 GitHub 阅读，HTML 在克隆或下载仓库后用浏览器打开（GitHub 文件页显示的是 HTML 源码）。三份文件位于同一目录，包含同一次执行的结果；当前提交的示例使用 offline 模式。
@@ -52,11 +53,11 @@ uv run --project notebooks --locked python -m course_notebooks.run template
 
 成功时，终端最后会显示 `template: passed (offline)`。打开 `artifacts/notebooks/template.html`，应看到实际工具返回 `echo: hello course`，以及“已验证：调用请求 → Python 工具执行 → 工具结果 → 最终回复”。仅看到模型回复“完成”还不够。
 
-`uv.lock` 锁定实际依赖；基础版本是 deepagents 0.7.22、langchain 1.4.3、langchain-core 1.6.6、langgraph 1.2.13、langchain-openai 1.6.7（2026-10-06 核对 PyPI 最新稳定版）。服务类实验另外安装：
+`uv.lock` 锁定实际依赖；基础版本是 deepagents 0.7.22、langchain 1.4.3、langchain-core 1.6.6、langgraph 1.2.13、langchain-openai 1.6.7（2026-10-06 核对 PyPI 最新稳定版）。第 6 章需要 `server`，第 16 章需要 `quickjs`。运行全部实验时同时安装两组依赖：
 
 ```bash
-uv sync --project notebooks --locked --extra server
-uv run --project notebooks --locked --extra server python -m course_notebooks.run
+uv sync --project notebooks --locked --extra server --extra quickjs
+uv run --project notebooks --locked --extra server --extra quickjs python -m course_notebooks.run
 ```
 
 直接依赖已核对最新稳定版，传递依赖按上游兼容约束升级。最新的 `langgraph-api` 仍限制 gRPC、Protobuf、OpenTelemetry、`jsonschema-rs` 和 `structlog` 的版本；Pydantic 固定配套的 `pydantic-core`，LangChain 和模型 SDK 也限制 `uuid-utils`、`websockets`。因此锁文件中的部分传递依赖低于 PyPI 的全局最新版，不应通过忽略约束强行替换。
@@ -141,6 +142,7 @@ uv run --project notebooks --locked python -m course_notebooks.run ch14-streamin
 | 第 11 章 | 待验证 | 2026-10-06 核对 | 模型提出读写与审批请求；文件权限中间件真实执行；教学临时目录，无额外服务 |
 | 第 13 章 | 待验证 | 2026-10-06 核对 | 工作 Agent 生成报告，评分 Agent 调用 check_report 并返回结构化 GraderResponse；教学数据在内存中，无额外服务 |
 | 第 14 章 | `Qwen/Qwen3-Coder-30B-A3B-Instruct`；`deepseek-ai/DeepSeek-V3.2` | 2026-10-06；[#140 修复说明](https://github.com/datawhalechina/deepagents-in-action/pull/140#issuecomment-6013556021)，最终版本 [`8fcd9d5`](https://github.com/datawhalechina/deepagents-in-action/commit/8fcd9d596b98a0c10f1729e8d2fd60741e0d2d9b) | 主、子 Agent 用真实模型；typed、raw、晚订阅三个场景，无额外服务 |
+| 第 16 章 | 待验证 | 暂无整本 live 记录 | 主 Agent 按脚本调用 QuickJS，两个子 Agent 角色可用真实模型，无额外服务 |
 
 第 7、9、10 章的验证版本已合入 main，合并时仅解决目录注册冲突，章节执行代码保留。第 14 章在修复工作区实测后同步 main；最终版本的流式适配器、实验代码与实测一致，模型调用依赖未变。本次模型说明更新沿用这些记录，没有把新一轮 offline 执行标成 live。
 
@@ -165,10 +167,10 @@ live 的 `show_runtime()` 显示所选型号、提供商及 API 主机。`report
 章节共建进度见 [#105](https://github.com/datawhalechina/deepagents-in-action/issues/105)，目录元数据在 [catalog.json](catalog.json)。下面的命令用于验证和提交实验；初次学习不需要先理解这些维护步骤。
 
 ```bash
-uv run --project notebooks --locked --extra server pytest notebooks/tests
-uv run --project notebooks --locked --extra server python -m course_notebooks.run --check-only
-uv run --project notebooks --locked --extra server python -m course_notebooks.run --write-back
-uv run --project notebooks --locked --extra server python -m course_notebooks.run --check-reading
+uv run --project notebooks --locked --extra server --extra quickjs pytest notebooks/tests
+uv run --project notebooks --locked --extra server --extra quickjs python -m course_notebooks.run --check-only
+uv run --project notebooks --locked --extra server --extra quickjs python -m course_notebooks.run --write-back
+uv run --project notebooks --locked --extra server --extra quickjs python -m course_notebooks.run --check-reading
 ```
 
 `--write-back` 将成功执行的本次输出写回源 Notebook，同时在旁边生成同名 `.html` 和 `.md`；失败不会覆盖这三份文件。阅读副本保留章节内的相对链接，随源码一起提交，不分别手工编辑。`--check-reading` 不调用模型，检查保存的 Notebook 已成功执行、源码指纹一致，以及 HTML/Markdown 和相关图片是否与该 Notebook 的导出内容一致；CI 同样执行此检查。默认运行只写入 `artifacts/notebooks/`。

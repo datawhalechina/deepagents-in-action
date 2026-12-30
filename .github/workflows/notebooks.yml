@@ -31,15 +31,15 @@ jobs:
       - name: Install uv
         run: python -m pip install uv==0.12.23
       - name: Install locked environment
-        run: uv sync --project notebooks --locked --extra server
+        run: uv sync --project notebooks --locked --extra server --extra quickjs
       - name: Test execution contracts
-        run: uv run --project notebooks --locked --extra server pytest notebooks/tests
+        run: uv run --project notebooks --locked --extra server --extra quickjs pytest notebooks/tests
       - name: Validate notebooks and links
-        run: uv run --project notebooks --locked --extra server python -m course_notebooks.run --check-only
+        run: uv run --project notebooks --locked --extra server --extra quickjs python -m course_notebooks.run --check-only
       - name: Check committed HTML and Markdown copies
-        run: uv run --project notebooks --locked --extra server python -m course_notebooks.run --check-reading
+        run: uv run --project notebooks --locked --extra server --extra quickjs python -m course_notebooks.run --check-reading
       - name: Execute in isolated kernels and export
-        run: uv run --project notebooks --locked --extra server python -m course_notebooks.run
+        run: uv run --project notebooks --locked --extra server --extra quickjs python -m course_notebooks.run
       - name: Preserve execution evidence
         if: always()
         uses: actions/upload-artifact@v4

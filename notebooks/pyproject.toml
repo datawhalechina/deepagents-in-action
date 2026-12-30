@@ -15,6 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+quickjs = ["langchain-quickjs==0.3.8"]
 server = [
   "langgraph-cli[inmem]==0.4.32", "langgraph-sdk==0.4.5",
   "langgraph-api==0.15.1", "langgraph-runtime-inmem==0.35.1",
