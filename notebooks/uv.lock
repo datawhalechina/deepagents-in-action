@@ -355,7 +355,6 @@ dependencies = [
     { name = "langchain" },
     { name = "langchain-core" },
     { name = "langchain-openai" },
-    { name = "langchain-quickjs" },
     { name = "langgraph" },
     { name = "nbclient" },
     { name = "nbconvert" },
@@ -364,6 +363,9 @@ dependencies = [
 ]
 
 [package.optional-dependencies]
+quickjs = [
+    { name = "langchain-quickjs" },
+]
 search = [
     { name = "tavily-python" },
 ]
@@ -387,7 +389,7 @@ requires-dist = [
     { name = "langchain", specifier = "==1.4.3" },
     { name = "langchain-core", specifier = "==1.6.6" },
     { name = "langchain-openai", specifier = "==1.6.7" },
-    { name = "langchain-quickjs", specifier = "==0.3.5" },
+    { name = "langchain-quickjs", marker = "extra == 'quickjs'", specifier = "==0.3.8" },
     { name = "langgraph", specifier = "==1.2.13" },
     { name = "langgraph-api", marker = "extra == 'server'", specifier = "==0.15.1" },
     { name = "langgraph-cli", extras = ["inmem"], marker = "extra == 'server'", specifier = "==0.4.32" },
@@ -400,7 +402,7 @@ requires-dist = [
     { name = "python-dotenv", specifier = ">=1.2.4,<2" },
     { name = "tavily-python", marker = "extra == 'search'", specifier = "==0.8.4" },
 ]
-provides-extras = ["server", "search"]
+provides-extras = ["quickjs", "server", "search"]
 
 [package.metadata.requires-dev]
 dev = [{ name = "pytest", specifier = ">=9.1.1,<10" }]
@@ -984,7 +986,7 @@ wheels = [
 
 [[package]]
 name = "langchain-quickjs"
-version = "0.3.5"
+version = "0.3.8"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bsdiff4" },
@@ -994,9 +996,9 @@ dependencies = [
     { name = "langgraph" },
     { name = "quickjs-rs" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/cf/2a/45e376a9958c61537973458ad62b39c61a3f9e22cdf3598ea0b7b775a155/langchain_quickjs-0.3.5.tar.gz", hash = "sha256:4b4da850c71bb755af21a5cef46d599b0c0ad2dc78170a8399996ac32fc96435", size = 225157, upload-time = "2026-07-29T18:26:32.78Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/a0/d6/569f5b53ceeea8950d48695abaf5b3244b17d07520ee9bc9242d20f1fe2c/langchain_quickjs-0.3.8.tar.gz", hash = "sha256:902545321527d2707efa429d3127c2920a0728548fe09a4bb734bf4d1d45cf0b", size = 237585, upload-time = "2026-09-29T15:41:16.624Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/2e/a1/bf460ae2009f76ec2fabd263ad202f6649c6ae6cb7429f0688c4239ff759/langchain_quickjs-0.3.5-py3-none-any.whl", hash = "sha256:288b276ea7dcc3cfac2b84b7fed1079ac076e1c682bc3e4e2c2ce31d20ea2d2c", size = 45509, upload-time = "2026-07-29T18:26:31.268Z" },
+    { url = "https://files.pythonhosted.org/packages/17/83/7d15053b70a4411ac0eaf23626a228e87fc21554b0a8ab3210d8d7361ef8/langchain_quickjs-0.3.8-py3-none-any.whl", hash = "sha256:370b05afd19ee54a8a739df1f013572664e151572836fe935b3b57a5c18b0e79", size = 48643, upload-time = "2026-09-29T15:41:15.399Z" },
 ]
 
 [[package]]

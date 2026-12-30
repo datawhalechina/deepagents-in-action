@@ -152,10 +152,12 @@
       "chapter_id": "ch16-dynamic-subagents",
       "title": "动态子 Agent 并行审查与复核",
       "path": "ch16/01-dynamic-subagents.ipynb",
-      "dependencies": [],
+      "dependencies": [
+        "quickjs"
+      ],
       "model": "optional",
       "services": [],
-      "source_issue": 105
+      "source_issue": 181
     }
   ]
 }
