@@ -8,7 +8,7 @@
 
 Dynamic Subagents 依赖的 Interpreter Runtime 仍处于 Beta 阶段，接口和生命周期可能继续变化。运行环境需要 Python 3.11+；请使用下文核对的 `langchain-quickjs==0.3.5`，不要把更早的 Beta 版本视为相同实现；本章在 `deepagents==0.7.8`、`langchain-quickjs==0.3.5` 中核对接口和运行时限制。
 
-> 配套实验：[Notebook](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch16/01-dynamic-subagents.ipynb) · [Markdown](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch16/01-dynamic-subagents.md) · [HTML](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch16/01-dynamic-subagents.html)。用三份活动通知练习第 3.2 节的并行审查与复核，默认无需模型 Key。
+> 配套实验：[Notebook](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch16/01-dynamic-subagents.ipynb) · [Markdown](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch16/01-dynamic-subagents.md) · [HTML](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch16/01-dynamic-subagents.html)。用三份活动通知练习第 3.2 节的并行审查与复核，默认无需模型 Key。实验使用独立的 Notebook 环境（Python 3.12、deepagents 0.7.22、langchain-quickjs 0.3.8），请按实验说明安装 `quickjs` 可选依赖组。
 
 ## 1. 从单次委派到动态编排
 
