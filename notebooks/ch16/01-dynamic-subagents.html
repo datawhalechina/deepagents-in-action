@@ -7803,7 +7803,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <blockquote>
-<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>6b16a6bdbdc9</code>。</p>
+<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>26f420e7f9f4</code>。</p>
 </blockquote>
 </div>
 </div>
@@ -7829,10 +7829,10 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h2 id="1.-%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5%E5%92%8C%E4%B8%BB%E5%8A%9E%E6%96%B9%E5%AE%9A%E7%A8%BF">1. 活动通知和主办方定稿<a class="anchor-link" href="#1.-%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5%E5%92%8C%E4%B8%BB%E5%8A%9E%E6%96%B9%E5%AE%9A%E7%A8%BF">¶</a></h2><p>按<a href="../README.md">运行说明</a>准备 Python 3.12 环境，选好内核（执行各个代码格的 Python 进程）后，从第一格往下运行。默认的 <code>offline</code> 模式不需要 API Key。模型的回复事先写好，读文件、执行 JavaScript 和调用子 Agent 都在本地实际完成。</p>
-<p>正文讲解接口时用的是 deepagents 0.7.8。这里和其他 Notebook 共用一份依赖锁，下面会打印本次运行的版本。</p>
+<p>请先在仓库根目录运行 <code>uv sync --project notebooks --locked --extra quickjs</code>。正文讲解接口时用的是 deepagents 0.7.8。这里和其他 Notebook 共用一份依赖锁，下面会打印本次运行的版本。</p>
 <h3 id="%E7%A1%85%E6%B5%81%E7%9C%9F%E5%AE%9E%E6%A8%A1%E5%9E%8B%EF%BC%88live%EF%BC%89">硅流真实模型（live）<a class="anchor-link" href="#%E7%A1%85%E6%B5%81%E7%9C%9F%E5%AE%9E%E6%A8%A1%E5%9E%8B%EF%BC%88live%EF%BC%89">¶</a></h3><p>真实模型待验证，下面的运行记录来自离线实验。</p>
 <p>如需试用真实模型，先按<a href="../README.md#live-models">模型配置说明</a>在本地 <code>.env</code> 中填写 <code>SILICONFLOW_API_KEY</code> 和完整的 <code>MODEL_NAME</code>。然后在仓库根目录执行以下命令。只填写密钥不会自动切换模式。</p>
-<div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>notebooks<span class="w"> </span>--locked<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>course_notebooks.run<span class="w"> </span>ch16-dynamic-subagents<span class="w"> </span><span class="se">\</span>
+<div class="highlight"><pre><span></span>uv<span class="w"> </span>run<span class="w"> </span>--project<span class="w"> </span>notebooks<span class="w"> </span>--locked<span class="w"> </span>--extra<span class="w"> </span>quickjs<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>course_notebooks.run<span class="w"> </span>ch16-dynamic-subagents<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--mode<span class="w"> </span>live<span class="w"> </span>--output-dir<span class="w"> </span>artifacts/notebooks-live
 </pre></div>
 <p>模型需要支持工具调用和结构化输出。按默认参数跑完两轮，共会启动 11 次子 Agent。一次子任务可能多次请求模型，费用按服务商的规则计算。</p>
@@ -7888,7 +7888,7 @@ langchain==1.4.3
 langchain-core==1.6.6
 langgraph==1.2.13
 langchain-openai==1.6.7
-langchain-quickjs 0.3.5
+langchain-quickjs 0.3.8
 poster.txt ['start=14:30', 'room=A201']
 mail.txt ['start=14:30']
 web.txt ['fee=20']
@@ -7979,6 +7979,7 @@ web.txt ['fee=20']
 </tr>
 </tbody>
 </table>
+<p>本例把整行原文当作稳定 ID。把 <code>start=14:30</code>、<code>room=A201</code>、<code>fee=20</code> 分别记作 A、B、C，三个文件依次给出 A/B、A、C。两处 A 只占一个名额。同一字段若写了不同的值，就保留两条，避免漏掉矛盾。</p>
 <p>返回值中还保留了每个文件各自的摘录 <code>byFile</code>。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。</p>
 <p>还要注意，字符串 <code>"false"</code> 在 JavaScript 的条件判断里会被当成真值。因此，即使已经约定了返回格式，汇总前也要检查 <code>confirmed</code> 确实是布尔值。</p>
 <p>这一格只保存代码。到第 5 节运行主 Agent 时，QuickJS 才会执行它。</p>
@@ -8154,6 +8155,7 @@ web.txt ['fee=20']
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><code>limit</code> 是应用层的复核预算，只管选几条给复核员。上限为 2 时，三次摘录加两次复核，共调度 5 次 <code>task()</code>。上限为 3 时，共调度 6 次。解释器的 <code>max_ptc_calls</code> 限制一次 <code>eval</code> 中通过 <code>tools.*</code> 发起的工具调用（PTC）。这里的 <code>task()</code> 和子 Agent 内部的读文件操作都不占这个额度。</p>
 <p>每个子任务开始时，框架会记下编号、角色和输入。任务结束时，框架用同一个编号报告结果。下面的 <code>show_tasks</code> 按编号把这两条记录放在一起，方便查看。</p>
 </div>
 </div>
@@ -8267,12 +8269,12 @@ web.txt ['fee=20']
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-主调用 eval 4e1fe566 工具状态 success
-e0dffafc reviewer "mail.txt" complete
-ce93c95c reviewer "poster.txt" complete
-3772deeb reviewer "web.txt" complete
-66dd65e8 verifier "start=14:30" complete
-0df9ac4d verifier "room=A201" complete
+主调用 eval ace28a07 工具状态 success
+061c3144 reviewer "mail.txt" complete
+4ac21ed4 reviewer "poster.txt" complete
+ef9df0a6 reviewer "web.txt" complete
+b1d43bb6 verifier "start=14:30" complete
+f7473ce9 verifier "room=A201" complete
 找到的原文总数 4
 确认有误 ['start=14:30']
 核对无误 ['room=A201']
@@ -8403,13 +8405,13 @@ ce93c95c reviewer "poster.txt" complete
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-主调用 eval 6c5adca3 工具状态 success
-5b6ef758 reviewer "poster.txt" complete
-a3b0dd5c reviewer "mail.txt" complete
-ba49659e reviewer "web.txt" complete
-85c6b044 verifier "start=14:30" complete
-8396495e verifier "room=A201" complete
-5920be87 verifier "fee=20" complete
+主调用 eval ddaf8b07 工具状态 success
+432f994a reviewer "poster.txt" complete
+bec7f379 reviewer "web.txt" complete
+6fbf42fc reviewer "mail.txt" complete
+768e130d verifier "start=14:30" complete
+66ba8c4a verifier "room=A201" complete
+77cd5b4d verifier "fee=20" complete
 确认有误 ['start=14:30', 'fee=20']
 核对无误 ['room=A201']
 尚未复核 []
@@ -8472,7 +8474,7 @@ ba49659e reviewer "web.txt" complete
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p>少一条记录不能说明任务失败。第一轮的任务已经完成，切片也没有改动原来的 <code>events</code>。这次检查指出的是，单凭删减后的日志无法证实所有任务都已完成。</p>
-<h2 id="%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">如果结果和预期不同<a class="anchor-link" href="#%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">¶</a></h2><p>缺少 <code>langchain_quickjs</code> 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 <code>uv sync --project notebooks --locked</code>，然后选择 <code>notebooks/.venv</code> 对应的内核。</p>
+<h2 id="%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">如果结果和预期不同<a class="anchor-link" href="#%E5%A6%82%E6%9E%9C%E7%BB%93%E6%9E%9C%E5%92%8C%E9%A2%84%E6%9C%9F%E4%B8%8D%E5%90%8C">¶</a></h2><p>缺少 <code>langchain_quickjs</code> 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 <code>uv sync --project notebooks --locked --extra quickjs</code>，然后选择 <code>notebooks/.venv</code> 对应的内核。</p>
 <p>如果本轮出现 <code>error</code>，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 <code>events</code> 查看第一轮，或输入 <code>more_events</code> 查看第二轮。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。</p>
 <p>本例的三份通知都按固定格式填写，逐行去重就够用了。实际审稿中，“下午两点”和“14:00”可能说的是同一件事，按原文比较会把它们保留为两条。遇到这种情况，可以先统一时间格式，同时保留两处原文和出处，方便复核。</p>
 <style>

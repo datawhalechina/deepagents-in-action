@@ -1,4 +1,4 @@
-> 本次执行模式：**offline**。源码指纹：`6b16a6bdbdc9`。
+> 本次执行模式：**offline**。源码指纹：`26f420e7f9f4`。
 
 # 第 16 章实验：并行核对三份活动通知
 
@@ -12,7 +12,7 @@
 
 按[运行说明](../README.md)准备 Python 3.12 环境，选好内核（执行各个代码格的 Python 进程）后，从第一格往下运行。默认的 `offline` 模式不需要 API Key。模型的回复事先写好，读文件、执行 JavaScript 和调用子 Agent 都在本地实际完成。
 
-正文讲解接口时用的是 deepagents 0.7.8。这里和其他 Notebook 共用一份依赖锁，下面会打印本次运行的版本。
+请先在仓库根目录运行 `uv sync --project notebooks --locked --extra quickjs`。正文讲解接口时用的是 deepagents 0.7.8。这里和其他 Notebook 共用一份依赖锁，下面会打印本次运行的版本。
 
 ### 硅流真实模型（live）
 
@@ -21,7 +21,7 @@
 如需试用真实模型，先按[模型配置说明](../README.md#live-models)在本地 `.env` 中填写 `SILICONFLOW_API_KEY` 和完整的 `MODEL_NAME`。然后在仓库根目录执行以下命令。只填写密钥不会自动切换模式。
 
 ```bash
-uv run --project notebooks --locked python -m course_notebooks.run ch16-dynamic-subagents \
+uv run --project notebooks --locked --extra quickjs python -m course_notebooks.run ch16-dynamic-subagents \
   --mode live --output-dir artifacts/notebooks-live
 ```
 
@@ -61,7 +61,7 @@ print("主办方定稿", approved)
     langchain-core==1.6.6
     langgraph==1.2.13
     langchain-openai==1.6.7
-    langchain-quickjs 0.3.5
+    langchain-quickjs 0.3.8
     poster.txt ['start=14:30', 'room=A201']
     mail.txt ['start=14:30']
     web.txt ['fee=20']
@@ -113,6 +113,8 @@ def make_reader(folder, reads):
 | `subagentType` 选择角色 | `reviewer` | `verifier` |
 | `description` 交代本次任务 | 一份通知的文件名 | 一行待核对的原文 |
 | `responseSchema` 约定返回格式 | 字符串列表 `lines` | 布尔值 `confirmed` |
+
+本例把整行原文当作稳定 ID。把 `start=14:30`、`room=A201`、`fee=20` 分别记作 A、B、C，三个文件依次给出 A/B、A、C。两处 A 只占一个名额。同一字段若写了不同的值，就保留两条，避免漏掉矛盾。
 
 返回值中还保留了每个文件各自的摘录 `byFile`。即使某行抄错后恰好和另一行重复，也能查出错在哪份文件。
 
@@ -237,6 +239,8 @@ def make_agent(reader, limit, batch_id):
 
 单看这份清单，很难判断是漏读了网页，还是读到了票价却没轮到复核。这次把 `limit` 设为 `2`。先在“已读取的文件”里找 `web.txt`，再看两条 `verifier` 记录里有没有 `fee=20`。
 
+`limit` 是应用层的复核预算，只管选几条给复核员。上限为 2 时，三次摘录加两次复核，共调度 5 次 `task()`。上限为 3 时，共调度 6 次。解释器的 `max_ptc_calls` 限制一次 `eval` 中通过 `tools.*` 发起的工具调用（PTC）。这里的 `task()` 和子 Agent 内部的读文件操作都不占这个额度。
+
 每个子任务开始时，框架会记下编号、角色和输入。任务结束时，框架用同一个编号报告结果。下面的 `show_tasks` 按编号把这两条记录放在一起，方便查看。
 
 
@@ -306,12 +310,12 @@ print("尚未复核", result["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-    主调用 eval 4e1fe566 工具状态 success
-    e0dffafc reviewer "mail.txt" complete
-    ce93c95c reviewer "poster.txt" complete
-    3772deeb reviewer "web.txt" complete
-    66dd65e8 verifier "start=14:30" complete
-    0df9ac4d verifier "room=A201" complete
+    主调用 eval ace28a07 工具状态 success
+    061c3144 reviewer "mail.txt" complete
+    4ac21ed4 reviewer "poster.txt" complete
+    ef9df0a6 reviewer "web.txt" complete
+    b1d43bb6 verifier "start=14:30" complete
+    f7473ce9 verifier "room=A201" complete
     找到的原文总数 4
     确认有误 ['start=14:30']
     核对无误 ['room=A201']
@@ -381,13 +385,13 @@ print("尚未复核", more["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-    主调用 eval 6c5adca3 工具状态 success
-    5b6ef758 reviewer "poster.txt" complete
-    a3b0dd5c reviewer "mail.txt" complete
-    ba49659e reviewer "web.txt" complete
-    85c6b044 verifier "start=14:30" complete
-    8396495e verifier "room=A201" complete
-    5920be87 verifier "fee=20" complete
+    主调用 eval ddaf8b07 工具状态 success
+    432f994a reviewer "poster.txt" complete
+    bec7f379 reviewer "web.txt" complete
+    6fbf42fc reviewer "mail.txt" complete
+    768e130d verifier "start=14:30" complete
+    66ba8c4a verifier "room=A201" complete
+    77cd5b4d verifier "fee=20" complete
     确认有误 ['start=14:30', 'fee=20']
     核对无误 ['room=A201']
     尚未复核 []
@@ -417,7 +421,7 @@ else:
 
 ## 如果结果和预期不同
 
-缺少 `langchain_quickjs` 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 `uv sync --project notebooks --locked`，然后选择 `notebooks/.venv` 对应的内核。
+缺少 `langchain_quickjs` 时，先核对开头打印的 Python 和依赖版本。在仓库根目录运行 `uv sync --project notebooks --locked --extra quickjs`，然后选择 `notebooks/.venv` 对应的内核。
 
 如果本轮出现 `error`，先看同一行的角色和输入。需要查看事件原文时，可以在成功运行后新建一个代码格，输入 `events` 查看第一轮，或输入 `more_events` 查看第二轮。运行中途报错时，这个变量可能还保留着上一次的结果。切换到真实模型后，还要留意它是否跳过了读文件这一步，或者在摘录时改写了原文。
 

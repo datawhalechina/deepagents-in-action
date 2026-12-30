@@ -130,3 +130,15 @@ def test_swapped_reads_cannot_hide_behind_correct_reports(experiment):
     experiment["review"] = wrong_file
     with pytest.raises((AssertionError, RuntimeError), match="文件|子任务"):
         asyncio.run(experiment["run_batch"](2))
+
+
+@pytest.mark.parametrize("limit, pending", [(2, ["fee=20"]), (3, [])])
+def test_review_budget_with_reordered_completions(experiment, limit, pending):
+    batch, events, result = asyncio.run(experiment["run_batch"](limit))
+    # Replay the three independent reviewers finishing in reverse order.
+    starts = [e for e in events if e.get("subagent_type") == "reviewer" and e["phase"] == "start"]
+    ids = {e["id"] for e in starts}
+    ends = [e for e in events if e["id"] in ids and e["phase"] == "complete"]
+    rest = [e for e in events if e["id"] not in ids]
+    experiment["check_run"](batch, starts + ends[::-1] + rest, result, limit)
+    assert result["unreviewed"] == pending
