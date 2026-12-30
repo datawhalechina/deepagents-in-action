@@ -7803,7 +7803,7 @@ a.anchor-link {
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <blockquote>
-<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>26f420e7f9f4</code>。</p>
+<p>本次执行模式：<strong>offline</strong>。源码指纹：<code>561cd2d7c4c5</code>。</p>
 </blockquote>
 </div>
 </div>
@@ -7818,6 +7818,7 @@ a.anchor-link {
 <h1 id="%E7%AC%AC-16-%E7%AB%A0%E5%AE%9E%E9%AA%8C%EF%BC%9A%E5%B9%B6%E8%A1%8C%E6%A0%B8%E5%AF%B9%E4%B8%89%E4%BB%BD%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5">第 16 章实验：并行核对三份活动通知<a class="anchor-link" href="#%E7%AC%AC-16-%E7%AB%A0%E5%AE%9E%E9%AA%8C%EF%BC%9A%E5%B9%B6%E8%A1%8C%E6%A0%B8%E5%AF%B9%E4%B8%89%E4%BB%BD%E6%B4%BB%E5%8A%A8%E9%80%9A%E7%9F%A5">¶</a></h1><p>主办方定的是下午两点开场，免费入场。海报和邮件却都写成了两点半，活动网页上还标着 20 元的票价。</p>
 <p>沿用<a href="../../content/ch16-dynamic-subagents.md">第 16 章第 3.2 节</a>的办法来校对这三份通知。先让三个子 Agent 各读一份，把里面的时间、地点和票价摘出来。再把重复的条目合并，按顺序选出几条，对照主办方的定稿。</p>
 <p>第一轮只允许复核两条。海报和邮件上那处相同的错误会占掉几个名额？</p>
+<p>第一轮应该能看到三次摘录和两次复核都已完成。只要有一个任务缺少完成记录，即使汇总看起来正确，也不能确认整轮已经完成。</p>
 </div>
 </div>
 </div>
@@ -8041,7 +8042,7 @@ web.txt ['fee=20']
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="4.-%E7%A6%BB%E7%BA%BF%E6%97%B6%EF%BC%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E5%9B%9E%E5%BA%94%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8">4. 离线时，模型怎样回应工具调用<a class="anchor-link" href="#4.-%E7%A6%BB%E7%BA%BF%E6%97%B6%EF%BC%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E5%9B%9E%E5%BA%94%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8">¶</a></h2><p>以读海报为例，<code>review</code> 第一次收到的消息里只有文件名 <code>poster.txt</code>。它返回一条 <code>AIMessage</code>，请框架调用读文件工具。等框架把文件内容放进 <code>ToolMessage</code> 送回来，<code>review</code> 才能把两行原文交给下一步。</p>
+<h2 id="4.-%E7%A6%BB%E7%BA%BF%E6%97%B6%EF%BC%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E5%9B%9E%E5%BA%94%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8">4. 离线时，模型怎样回应工具调用<a class="anchor-link" href="#4.-%E7%A6%BB%E7%BA%BF%E6%97%B6%EF%BC%8C%E6%A8%A1%E5%9E%8B%E6%80%8E%E6%A0%B7%E5%9B%9E%E5%BA%94%E5%B7%A5%E5%85%B7%E8%B0%83%E7%94%A8">¶</a></h2><p>以读海报为例，<code>review</code> 第一次被调用时，最后一条消息是用 JSON 编码的文件名 <code>poster.txt</code>。它返回一条 <code>AIMessage</code>，请框架调用读文件工具。等框架把文件内容放进 <code>ToolMessage</code> 送回来，<code>review</code> 才能把两行原文交给下一步。</p>
 <p>复核用的 <code>verify</code> 更简单。它把 <code>start=14:30</code> 拆成两部分，用 <code>start</code> 查到定稿里的 <code>14:00</code>，再比较两个时间。</p>
 <p>前面定义的两种返回格式，在离线模式下分别对应 <code>Findings</code> 和 <code>Verdict</code> 两个结构化输出工具。每个子 Agent 都根据自己收到的消息决定下一步，不依赖其他子任务的完成顺序。</p>
 </div>
@@ -8269,12 +8270,12 @@ web.txt ['fee=20']
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-主调用 eval ace28a07 工具状态 success
-061c3144 reviewer "mail.txt" complete
-4ac21ed4 reviewer "poster.txt" complete
-ef9df0a6 reviewer "web.txt" complete
-b1d43bb6 verifier "start=14:30" complete
-f7473ce9 verifier "room=A201" complete
+主调用 eval 183accfe 工具状态 success
+4024dced reviewer "poster.txt" complete
+3c182efe reviewer "mail.txt" complete
+a70ba22b reviewer "web.txt" complete
+217b1350 verifier "start=14:30" complete
+9bb5de68 verifier "room=A201" complete
 找到的原文总数 4
 确认有误 ['start=14:30']
 核对无误 ['room=A201']
@@ -8405,13 +8406,13 @@ f7473ce9 verifier "room=A201" complete
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-主调用 eval ddaf8b07 工具状态 success
-432f994a reviewer "poster.txt" complete
-bec7f379 reviewer "web.txt" complete
-6fbf42fc reviewer "mail.txt" complete
-768e130d verifier "start=14:30" complete
-66ba8c4a verifier "room=A201" complete
-77cd5b4d verifier "fee=20" complete
+主调用 eval ff81a42a 工具状态 success
+e6e8227a reviewer "poster.txt" complete
+336b1346 reviewer "web.txt" complete
+5f3df249 reviewer "mail.txt" complete
+0105297f verifier "start=14:30" complete
+572772f6 verifier "room=A201" complete
+eb44578d verifier "fee=20" complete
 确认有误 ['start=14:30', 'fee=20']
 核对无误 ['room=A201']
 尚未复核 []

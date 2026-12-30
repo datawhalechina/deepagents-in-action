@@ -1,4 +1,4 @@
-> 本次执行模式：**offline**。源码指纹：`26f420e7f9f4`。
+> 本次执行模式：**offline**。源码指纹：`561cd2d7c4c5`。
 
 # 第 16 章实验：并行核对三份活动通知
 
@@ -7,6 +7,8 @@
 沿用[第 16 章第 3.2 节](../../content/ch16-dynamic-subagents.md)的办法来校对这三份通知。先让三个子 Agent 各读一份，把里面的时间、地点和票价摘出来。再把重复的条目合并，按顺序选出几条，对照主办方的定稿。
 
 第一轮只允许复核两条。海报和邮件上那处相同的错误会占掉几个名额？
+
+第一轮应该能看到三次摘录和两次复核都已完成。只要有一个任务缺少完成记录，即使汇总看起来正确，也不能确认整轮已经完成。
 
 ## 1. 活动通知和主办方定稿
 
@@ -163,7 +165,7 @@ JSON.stringify({
 
 ## 4. 离线时，模型怎样回应工具调用
 
-以读海报为例，`review` 第一次收到的消息里只有文件名 `poster.txt`。它返回一条 `AIMessage`，请框架调用读文件工具。等框架把文件内容放进 `ToolMessage` 送回来，`review` 才能把两行原文交给下一步。
+以读海报为例，`review` 第一次被调用时，最后一条消息是用 JSON 编码的文件名 `poster.txt`。它返回一条 `AIMessage`，请框架调用读文件工具。等框架把文件内容放进 `ToolMessage` 送回来，`review` 才能把两行原文交给下一步。
 
 复核用的 `verify` 更简单。它把 `start=14:30` 拆成两部分，用 `start` 查到定稿里的 `14:00`，再比较两个时间。
 
@@ -310,12 +312,12 @@ print("尚未复核", result["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-    主调用 eval ace28a07 工具状态 success
-    061c3144 reviewer "mail.txt" complete
-    4ac21ed4 reviewer "poster.txt" complete
-    ef9df0a6 reviewer "web.txt" complete
-    b1d43bb6 verifier "start=14:30" complete
-    f7473ce9 verifier "room=A201" complete
+    主调用 eval 183accfe 工具状态 success
+    4024dced reviewer "poster.txt" complete
+    3c182efe reviewer "mail.txt" complete
+    a70ba22b reviewer "web.txt" complete
+    217b1350 verifier "start=14:30" complete
+    9bb5de68 verifier "room=A201" complete
     找到的原文总数 4
     确认有误 ['start=14:30']
     核对无误 ['room=A201']
@@ -385,13 +387,13 @@ print("尚未复核", more["unreviewed"])
 ```
 
     已读取的文件 ['mail.txt', 'poster.txt', 'web.txt']
-    主调用 eval ddaf8b07 工具状态 success
-    432f994a reviewer "poster.txt" complete
-    bec7f379 reviewer "web.txt" complete
-    6fbf42fc reviewer "mail.txt" complete
-    768e130d verifier "start=14:30" complete
-    66ba8c4a verifier "room=A201" complete
-    77cd5b4d verifier "fee=20" complete
+    主调用 eval ff81a42a 工具状态 success
+    e6e8227a reviewer "poster.txt" complete
+    336b1346 reviewer "web.txt" complete
+    5f3df249 reviewer "mail.txt" complete
+    0105297f verifier "start=14:30" complete
+    572772f6 verifier "room=A201" complete
+    eb44578d verifier "fee=20" complete
     确认有误 ['start=14:30', 'fee=20']
     核对无误 ['room=A201']
     尚未复核 []
