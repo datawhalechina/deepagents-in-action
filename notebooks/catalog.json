@@ -148,6 +148,18 @@
       "source_issue": 105
     },
     {
+      "id": "ch15-interpreters",
+      "chapter_id": "ch15-interpreters",
+      "title": "Interpreters：QuickJS 解释器与 PTC 批量调用",
+      "path": "ch15/01-interpreters.ipynb",
+      "dependencies": [
+        "quickjs"
+      ],
+      "model": "optional",
+      "services": [],
+      "source_issue": 180
+    },
+    {
       "id": "ch16-dynamic-subagents",
       "chapter_id": "ch16-dynamic-subagents",
       "title": "动态子 Agent 并行审查与复核",

@@ -8,6 +8,8 @@
 
 Interpreters 目前是 Beta API。示例要求 Python 3.11+，并使用下文锁定的 `langchain-quickjs==0.3.5`，接口与生命周期仍可能变化。本章在 Python 3.11.14、`deepagents==0.7.8` 和 `langchain-quickjs==0.3.5` 中核对；只讲解释器和 PTC，动态调度子 Agent 留到下一章。
 
+> 配套实验：[Notebook](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch15/01-interpreters.ipynb) · [Markdown](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch15/01-interpreters.md) · [HTML](https://github.com/datawhalechina/deepagents-in-action/blob/main/notebooks/ch15/01-interpreters.html)。用固定订单数据练习第 2～7 节的 QuickJS eval、PTC 批量查询、thread 状态与预算边界，默认无需模型 Key。实验使用独立的 Notebook 环境（Python 3.12、deepagents 0.7.22、langchain-quickjs 0.3.8），请按实验说明安装 `quickjs` 可选依赖组。
+
 ## 1. 为什么需要 Interpreter
 
 先看订单审核任务的自然写法。Agent 需要读取每个订单，按金额和退款次数筛选风险项，再生成摘要。
